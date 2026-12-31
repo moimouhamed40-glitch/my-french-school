@@ -113,7 +113,7 @@ def student_dashboard(request):
         course__in=Enrollment.objects.filter(student=user).values('course')
     ).count()
     completed_lessons_count = Progress.objects.filter(
-        student=user, completed=True
+        student=user, completed_at__isnull=False
     ).count()
     overall_progress_pct = int((completed_lessons_count / total_lessons * 100) if total_lessons else 0)
 
@@ -135,7 +135,7 @@ def student_dashboard(request):
         week_end = week_start + timedelta(days=6)
         completed = Progress.objects.filter(
             student=user,
-            completed=True,
+            completed_at__isnull=False,
             completed_at__gte=week_start,
             completed_at__lte=week_end
         ).count()
@@ -144,7 +144,7 @@ def student_dashboard(request):
     # Pie chart: progress by category
     from apps.courses.models import Course, Category
 
-    enrolled_courses = Enrollment.objects.filter(student=user, is_completed=True)
+    enrolled_courses = Enrollment.objects.filter(student=user, is_completed_at__isnull=False)
     category_progress = {}
     for enrollment in enrolled_courses:
         cat = enrollment.course.category
@@ -162,7 +162,7 @@ def student_dashboard(request):
         completed_in_course = Progress.objects.filter(
             student=user,
             course=course,
-            completed=True
+            completed_at__isnull=False
         ).count()
         total_in_course = course.lessons.count()
         # Add to the category we already found
@@ -298,7 +298,7 @@ def profile_view(request):
     # Count completed lessons across all courses
     from apps.courses.models import CourseProgress, Enrollment
     completed_lessons = CourseProgress.objects.filter(
-        student=user, completed=True
+        student=user, completed_at__isnull=False
     ).count()
     total_lessons = Lesson.objects.filter(
         course__in=Enrollment.objects.filter(student=user)
@@ -307,8 +307,8 @@ def profile_view(request):
 
     # Count completed courses
     courses_completed = CourseProgress.objects.filter(
-        student=user, completed=True
-    ).values('course').distinct().count()
+        student=user, completed_at__isnull=False
+    ).values('lesson__course').distinct().count()
 
     # Streak days
     streak_days = profile.streak_days if hasattr(profile, 'streak_days') else 0
@@ -413,7 +413,7 @@ def activity_feed(request):
 
     # Recent completions
     recent_completions = CourseProgress.objects.filter(
-        student=user, completed=True
+        student=user, completed_at__isnull=False
     ).select_related('course', 'lesson').order_by('-completed_at')[:10]
 
     # Recent quiz passes
@@ -446,8 +446,8 @@ def public_profile(request, username):
     # Courses completed count
     from apps.courses.models import CourseProgress
     completed_courses_count = CourseProgress.objects.filter(
-        student=user, completed=True
-    ).values('course').distinct().count()
+        student=user, completed_at__isnull=False
+    ).values('lesson__course').distinct().count()
 
     context = {
         'profile_user': user,
@@ -562,10 +562,10 @@ def award_badges(user, streak_days):
     from .models import Badge, StudentBadge
 
     # Count completed lessons across all courses
-    completed_lessons = Progress.objects.filter(student=user, completed=True).count()
+    completed_lessons = Progress.objects.filter(student=user, completed_at__isnull=False).count()
     completed_courses = Progress.objects.filter(
-        student=user, course__in=user.student_profile.completed_courses.all(), completed=True
-    ).values('course').distinct().count()
+        student=user, course__in=user.student_profile.completed_courses.all(), completed_at__isnull=False
+    ).values('lesson__course').distinct().count()
 
     badge_specs = [
         ('first_lesson', Badge.BadgeType.FIRST_LESSON, completed_lessons >= 1),
@@ -604,16 +604,16 @@ def statistics_view(request):
 
     # Total time spent across all lessons
     total_time_progress = Progress.objects.filter(
-        student=user, completed=True
+        student=user, completed_at__isnull=False
     ).aggregate(total=Sum('time_spent_seconds'))
 
     # Lessons completed
-    lessons_completed = Progress.objects.filter(student=user, completed=True).count()
+    lessons_completed = Progress.objects.filter(student=user, completed_at__isnull=False).count()
 
     # Courses completed
     courses_completed = Progress.objects.filter(
-        student=user, completed=True
-    ).values('course').distinct().count()
+        student=user, completed_at__isnull=False
+    ).values('lesson__course').distinct().count()
 
     # Average score from exercise submissions
     avg_score = ExerciseSubmission.objects.filter(
