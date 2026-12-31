@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tableau de bord — École FLE{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <!-- Stats Cards -->
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card glass-card p-4 text-white text-center">
+      <div class="feature-icon mb-3" style="font-size:2rem;background:linear-gradient(135deg,var(--violet),var(--mint));margin:0 auto;width:60px;height:60px;border-radius:15px;display:flex;align-items:center;justify-content:center;">👨‍🎓</div>
+      <h5 class="card-title fw-bold" style="font-size:1.2rem;">{%% trans "Élèves inscrits" %%}</h5>
+      <p class="card-text mt-2" style="font-size:2rem;">{{ total_students }}</p>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card glass-card p-4 text-white text-center">
+      <div class="feature-icon mb-3" style="font-size:2rem;background:linear-gradient(135deg,var(--violet),var(--mint));margin:0 auto;width:60px;height:60px;border-radius:15px;display:flex;align-items:center;justify-content:center;">📚</div>
+      <h5 class="card-title fw-bold" style="font-size:1.2rem;">{%% trans "Cours disponibles" %%}</h5>
+      <p class="card-text mt-2" style="font-size:2rem;">{{ total_courses }}</p>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card glass-card p-4 text-white text-center">
+      <div class="feature-icon mb-3" style="font-size:2rem;background:linear-gradient(135deg,var(--violet),var(--mint));margin:0 auto;width:60px;height:60px;border-radius:15px;display:flex;align-items:center;justify-content:center;">💬</div>
+      <h5 class="card-title fw-bold" style="font-size:1.2rem;">{%% trans "Sessions live" %%}</h5>
+      <p class="card-text mt-2" style="font-size:2rem;">{{ active_sessions }}</p>
+    </div>
+  </div>
+</div>
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card glass-card p-4">
+      <h5 class="card-title mb-3">Bienvenue, {{ user.get_full_name|default:user.username }} !</h5>
+      <p class="card-text">Que souhaitez-vous faire aujourd'hui ?</p>
+      <div class="d-grid gap-2 mt-3">
+        <button class="btn btn-primary-custom btn-block"><i class="bi bi-rocket me-2"></i>Commencer à apprendre</button>
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-custom btn-block"><i class="bi bi-book me-2"></i>Voir tout</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

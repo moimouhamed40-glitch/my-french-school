@@ -1,4 +1,3 @@
-```html
 {% load static %}
 <!DOCTYPE html>
 <html lang="fr">
@@ -62,7 +61,6 @@
             background: linear-gradient(135deg, #0A0F1E 0%, #1A2035 50%, #0A0F1E 100%);
             overflow: hidden;
         }
-
         .hero-bg .orb {
             position: absolute;
             border-radius: 50%;
@@ -95,25 +93,7 @@
             transform: translate(-50%, -50%);
             animation-delay: -12s;
         }
-
-        @keyframes float {
-            0%,
-            100% {
-                transform: translate(0, 0) scale(1);
-            }
-            25% {
-                transform: translate(60px, -40px) scale(1.1);
-            }
-            50% {
-                transform: translate(-30px, 50px) scale(0.9);
-            }
-            75% {
-                transform: translate(40px, -30px) scale(1.05);
-            }
-        }
-
-        /* ─── PARTICLES ─── */
-        .particles {
+        .hero-bg .particles {
             position: absolute;
             inset: 0;
             z-index: 1;
@@ -140,6 +120,22 @@
             100% {
                 transform: translateY(-10vh) rotate(720deg);
                 opacity: 0;
+            }
+        }
+
+        @keyframes float {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(60px, -40px) scale(1.1);
+            }
+            50% {
+                transform: translate(-30px, 50px) scale(0.9);
+            }
+            75% {
+                transform: translate(40px, -30px) scale(1.05);
             }
         }
 
@@ -236,17 +232,6 @@
                 opacity: 1;
                 transform: translateY(0);
             }
-        }
-
-        /* ─── SCROLL REVEAL ─── */
-        .reveal {
-            opacity: 0;
-            transform: translateY(50px);
-            transition: all 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        .reveal.visible {
-            opacity: 1;
-            transform: translateY(0);
         }
 
         /* ─── SECTIONS ─── */
@@ -478,6 +463,12 @@
                 width: 100%;
                 margin: 5px 0;
             }
+            .section-title {
+                font-size: 1.4rem;
+            }
+            .stat-number {
+                font-size: 2rem;
+            }
         }
     </style>
 </head>
@@ -491,15 +482,13 @@
         <div class="particles" id="particles"></div>
     </div>
 
-    <!-- ════════════════════════════════════════════════════════════════
-    HERO
-    ════════════════════════════════════════════════════════════════ -->
+    <!-- HERO -->
     <section class="hero">
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-10">
                     <div class="hero-badge">
-                        <i class="fa-solid fa-robot me-2"></i> Plateforme éducative avec IA
+                        <i class="bi bi-rocket me-2"></i> Plateforme éducative avec IA
                     </div>
 
                     <h1 class="hero-title">
@@ -514,13 +503,13 @@
 
                     <div class="hero-buttons">
                         <a href="{% url 'accounts:register' %}" class="btn btn-primary-custom">
-                            <i class="fa-solid fa-rocket me-2"></i> Commencer
+                            <i class="bi bi-rocket me-2"></i> Commencer
                         </a>
                         <a href="{% url 'accounts:login' %}" class="btn btn-outline-custom">
-                            <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Connexion
+                            <i class="bi bi-arrow-right-to-bracket me-2"></i> Connexion
                         </a>
                         <a href="{% url 'accounts:register' %}" class="btn btn-outline-custom">
-                            <i class="fa-regular fa-user me-2"></i> Créer un compte
+                            <i class="bi bi-user me-2"></i> Créer un compte
                         </a>
                     </div>
                 </div>
@@ -528,14 +517,12 @@
         </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════
-    FONCTIONNALITÉS
-    ════════════════════════════════════════════════════════════════ -->
+    <!-- FONCTIONNALITÉS -->
     <section class="section-padding bg-dark-section" id="features">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="section-title reveal">Fonctionnalités <span>puissantes</span></h2>
-                <p class="section-subtitle reveal">
+                <h2 class="section-title">Fonctionnalités <span>puissantes</span></h2>
+                <p class="section-subtitle">
                     Découvrez tous les outils disponibles sur École FLE.
                 </p>
             </div>
@@ -601,14 +588,12 @@
         </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════
-    COMMENT ÇA MARCHE
-    ════════════════════════════════════════════════════════════════ -->
+    <!-- COMMENT ÇA MARCHE -->
     <section class="section-padding" id="how-it-works">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="section-title reveal">Comment ça <span>marche</span> ?</h2>
-                <p class="section-subtitle reveal">Trois étapes simples pour commencer.</p>
+                <h2 class="section-title">Comment ça <span>marche</span> ?</h2>
+                <p class="section-subtitle">Trois étapes simples pour commencer.</p>
             </div>
 
             <div class="row g-4 justify-content-center">
@@ -631,9 +616,7 @@
         </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════
-    STATISTIQUES
-    ════════════════════════════════════════════════════════════════ -->
+    <!-- STATISTIQUES -->
     <section class="section-padding bg-dark-section" id="stats">
         <div class="container">
             <div class="row text-center g-4">
@@ -665,14 +648,12 @@
         </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════
-    TÉMOIGNAGES
-    ════════════════════════════════════════════════════════════════ -->
+    <!-- TÉMOIGNAGES -->
     <section class="section-padding" id="testimonials">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="section-title reveal">Ils nous <span>font confiance</span></h2>
-                <p class="section-subtitle reveal">Ce que nos utilisateurs disent de nous.</p>
+                <h2 class="section-title">Ils nous <span>font confiance</span></h2>
+                <p class="section-subtitle">Ce que nos utilisateurs disent de nous.</p>
             </div>
 
             <div class="row g-4">
@@ -704,14 +685,12 @@
         </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════
-    FAQ
-    ════════════════════════════════════════════════════════════════ -->
+    <!-- FAQ -->
     <section class="section-padding bg-dark-section" id="faq">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="section-title reveal">Foire aux <span>questions</span></h2>
-                <p class="section-subtitle reveal">Les réponses à vos questions les plus fréquentes.</p>
+                <h2 class="section-title">Foire aux <span>questions</span></h2>
+                <p class="section-subtitle">Les réponses à vos questions les plus fréquentes.</p>
             </div>
 
             <div class="row justify-content-center">
@@ -757,24 +736,22 @@
         </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════
-    SUPPORT & CONTACT
-    ════════════════════════════════════════════════════════════════ -->
+    <!-- SUPPORT & CONTACT -->
     <section class="section-padding" id="contact">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="section-title reveal">Besoin d'<span>aide</span> ?</h2>
-                <p class="section-subtitle reveal">Nous sommes là pour vous accompagner.</p>
+                <h2 class="section-title">Besoin d'<span>aide</span> ?</h2>
+                <p class="section-subtitle">Nous sommes là pour vous accompagner.</p>
             </div>
 
             <div class="row justify-content-center">
                 <div class="col-lg-6 reveal">
                     <div class="glass-card p-5 text-center">
-                        <i class="fa-regular fa-envelope" style="font-size: 2.5rem; color: #6C3EFF; margin-bottom: 15px;"></i>
+                        <i class="bi bi-envelope" style="font-size: 2.5rem; color: #6C3EFF; margin-bottom: 15px;"></i>
                         <h5 class="text-white">Contactez-nous</h5>
                         <p class="text-muted">Nous répondons dans les 24 heures.</p>
                         <a href="mailto:support@ecolefle.com" class="btn btn-primary-custom">
-                            <i class="fa-regular fa-paper-plane me-2"></i> Écrire au support
+                            <i class="bi bi-paper-plane me-2"></i> Écrire au support
                         </a>
                     </div>
                 </div>
@@ -782,26 +759,22 @@
         </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════
-    FOOTER
-    ════════════════════════════════════════════════════════════════ -->
+    <!-- FOOTER -->
     <footer class="footer">
         <div class="container">
-            <p>
-                © 2026 <strong style="color: rgba(255,255,255,0.4);">École FLE</strong> —
-                Plateforme éducative avec Intelligence Artificielle
+            <p class="text-muted small">
+                © 2026 <strong style="color: rgba(255,255,255,0.4);">École FLE</strong> — Plateforme éducative avec Intelligence Artificielle
             </p>
-            <p style="margin-top: 6px; font-size: 0.75rem;">
-                <a href="#">Mentions légales</a> &middot;
-                <a href="#">Politique de confidentialité</a> &middot;
-                <a href="#">Contact</a>
+            <p class="text-muted small mt-1">
+                <a class="footer-link" href="#">Mentions légales</a> ·
+                <a class="footer-link" href="#">Politique de confidentialité</a> ·
+                <a class="footer-link" href="#">Contact</a>
             </p>
         </div>
     </footer>
 
-    <!-- ═══ SCRIPTS ═══ -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
-    </script>
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // ─── PARTICLES ──────────────────────────────────────────────
         const container = document.getElementById('particles');
@@ -863,7 +836,5 @@
             el.classList.toggle('active');
         }
     </script>
-
 </body>
 </html>
-```

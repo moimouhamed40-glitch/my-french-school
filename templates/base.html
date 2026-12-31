@@ -1,173 +1,268 @@
-{% extends 'base_dashboard.html' %}
-{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}École FLE{% block %}</title>
+    <meta name="description" content="Plateforme d'apprentissage du français avec IA">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --violet: #6C3EFF;
+            --mint: #00D4AA;
+            --orange: #FF6B35;
+            --bg: #0A0F1E;
+            --card: #1A2035;
+            --border: rgba(255, 255, 255, 0.07);
+            --text: #F8FAFF;
+            --muted: #6B7280;
+            --success: #22C55E;
+            --error: #EF4444;
+        }
 
-{% block title %}Assistant IA — École FLE{% endblock %}
-{% block breadcrumb %}Assistant FLE{% endblock %}
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-{% block content %}
-<div class="row g-0" style="height: calc(100vh - 180px);">
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
 
-  <!-- SESSION SIDEBAR -->
-  <div class="col-md-3 border-end" style="background:var(--bg-card);border-color:var(--border) !important;border-radius:var(--radius-md) 0 0 var(--radius-md);">
-    <div class="p-3 border-bottom" style="border-color:var(--border) !important;display:flex;justify-content:space-between;align-items:center;">
-      <h6 class="mb-0 fw-bold" style="color:var(--text-primary);"><i class="fa-regular fa-comment-dots me-2" style="color:var(--violet);"></i>Mes conversations</h6>
-      <button class="btn btn-sm" id="newSessionBtn" style="background:var(--violet);color:#fff;border:none;border-radius:8px;padding:4px 12px;">
-        <i class="fa-solid fa-plus"></i>
-      </button>
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Navbar */
+        .navbar-brand {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.25rem;
+        }
+
+        .nav-link {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            color: var(--muted) !important;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link:focus {
+            color: var(--violet) !important;
+        }
+
+        .nav-link.active {
+            color: var(--violet) !important;
+            font-weight: 500;
+        }
+
+        /* Auth buttons */
+        .btn-nav-auth {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .btn-nav-auth:hover {
+            background: rgba(108, 62, 255, 0.2);
+        }
+
+        .btn-nav-auth-login {
+            color: var(--violet);
+            border: 1px solid var(--violet);
+        }
+
+        .btn-nav-auth-login:hover {
+            background: var(--violet);
+            color: white;
+        }
+
+        .btn-nav-auth-register {
+            color: var(--text);
+            background: var(--card);
+            border: 1px solid var(--border);
+        }
+
+        .btn-nav-auth-register:hover {
+            background: var(--violet);
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            padding: 2rem 0;
+            border-top: 1px solid var(--border);
+            background: var(--card);
+        }
+
+        .footer-link {
+            color: var(--muted);
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover {
+            color: var(--violet);
+        }
+
+        /* Messages */
+        .message-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--success);
+        }
+
+        .message-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--error);
+        }
+
+        /* Dark mode */
+        [data-theme="light"] {
+            --bg: #F8FAFF;
+            --card: #FFFFFF;
+            --border: rgba(0, 0, 0, 0.1);
+            --text: #111827;
+            --muted: #6B7280;
+        }
+
+        [data-theme="light"] .nav-link {
+            color: #6B7280 !important;
+        }
+
+        [data-theme="light"] .footer-link {
+            color: #6B7280;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top"
+         style="background: var(--bg) !important; border-bottom: 1px solid var(--border);">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="bi bi-book me-2"></i> École FLE
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Basculer la navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item {% if request.path == '/' %}active{% endif %}">
+                        <a class="nav-link" href="{% url 'home' %}">Accueil</a>
+                    </li>
+                    <li class="nav-item {% if 'courses' in request.path %}active{% endif %}">
+                        <a class="nav-link" href="{% url 'courses:list' %}">Cours</a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
+                               role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person me-2"></i>{{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}">Tableau de bord</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Déconnexion</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-nav-auth btn-nav-auth-login me-2" href="{% url 'accounts:login' %}">Connexion</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-nav-auth btn-nav-auth-register" href="{% url 'accounts:register' %}">Inscription</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash messages -->
+    {% if messages %}
+    <div class="container mt-5 mb-3">
+        {% for message in messages %}
+        <div class="alert {% 'success' in message.tags %}message-success{{ 'error' in message.tags ? 'message-error' : '' %}"
+             role="alert">
+            <i class="bi {{ 'success' in message.tags ? 'bi-check-circle' : 'bi-exclamation-circle' }} me-2"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
     </div>
-    <div class="overflow-auto flex-grow-1" style="max-height:400px;">
-      {% for sess in sessions %}
-      <a href="{% url 'ai_tools:chatbot_session' sess.pk %}"
-         class="d-block p-3 border-bottom text-decoration-none" style="border-color:var(--border) !important;{% if current_session.pk == sess.pk %}background:var(--violet-dim);{% endif %}">
-        <div class="text-truncate small fw-semibold" style="color:var(--text-primary);">{{ sess.title|truncatechars:35 }}</div>
-        <div style="color:var(--text-muted);font-size:.7rem;">
-          <i class="fa-regular fa-comment me-1"></i>{{ sess.total_messages }} messages ·
-          {{ sess.updated_at|timesince }}
+    {% endif %}
+
+    <!-- Content -->
+    <main class="flex-grow-1 container my-5">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="text-muted small">
+                © {{ now|date:"Y" }} École FLE — Plateforme d'apprentissage du français avec Intelligence Artificielle
+            </p>
+            <p class="text-muted small mt-1">
+                <a class="footer-link" href="#">Mentions légales</a> ·
+                <a class="footer-link" href="#">Politique de confidentialité</a> ·
+                <a class="footer-link" href="#">Contact</a>
+            </p>
         </div>
-      </a>
-      {% empty %}
-      <div class="text-center p-4 small" style="color:var(--text-muted);">
-        <i class="fa-regular fa-comment-dots" style="font-size:2rem;display:block;margin-bottom:12px;opacity:.25;"></i>
-        Aucune conversation.<br>Commencez par poser une question !
-      </div>
-      {% endfor %}
-    </div>
-    <!-- Quick tips -->
-    <div class="p-3 border-top" style="border-color:var(--border) !important;background:var(--bg-surface);border-radius:0 0 0 var(--radius-md);">
-      <p class="small mb-2 fw-semibold" style="color:var(--text-muted);">💡 Idées de questions :</p>
-      <div class="d-flex flex-column gap-1">
-        <button class="btn btn-outline-secondary btn-sm text-start text-truncate quick-tip" style="font-size:.75rem;border-color:var(--border);color:var(--text-secondary);">
-          <i class="fa-regular fa-circle-question me-1"></i> Explique-moi le subjonctif
-        </button>
-        <button class="btn btn-outline-secondary btn-sm text-start text-truncate quick-tip" style="font-size:.75rem;border-color:var(--border);color:var(--text-secondary);">
-          <i class="fa-regular fa-circle-question me-1"></i> Comment conjuguer 'être' ?
-        </button>
-        <button class="btn btn-outline-secondary btn-sm text-start text-truncate quick-tip" style="font-size:.75rem;border-color:var(--border);color:var(--text-secondary);">
-          <i class="fa-regular fa-circle-question me-1"></i> Différence entre 'a' et 'à' ?
-        </button>
-        <button class="btn btn-outline-secondary btn-sm text-start text-truncate quick-tip" style="font-size:.75rem;border-color:var(--border);color:var(--text-secondary);">
-          <i class="fa-regular fa-circle-question me-1"></i> Corrige ma phrase
-        </button>
-      </div>
-    </div>
-  </div>
+    </footer>
 
-  <!-- CHAT AREA -->
-  <div class="col-md-9 d-flex flex-column" style="background:var(--bg-surface);border-radius:0 var(--radius-md) var(--radius-md) 0;">
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Header -->
-    <div class="px-4 py-3 border-bottom" style="border-color:var(--border) !important;display:flex;align-items:center;justify-content:space-between;">
-      <div class="d-flex align-items-center gap-3">
-        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--mint));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;">
-          <i class="fa-solid fa-robot"></i>
-        </div>
-        <div>
-          <div class="fw-semibold" style="color:var(--text-primary);">Assistant FLE</div>
-          <small style="color:var(--mint);"><i class="fa-solid fa-circle" style="font-size:.5rem;"></i> En ligne — Niveau {{ request.user.level|default:"A1" }}</small>
-        </div>
-      </div>
-      <div class="d-flex gap-2">
-        <span class="badge" style="background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);padding:6px 12px;">
-          <i class="fa-solid fa-microchip me-1" style="color:var(--violet);"></i>GPT-4o mini
-        </span>
-        {% if current_session %}
-        <span class="badge" style="background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);padding:6px 12px;">
-          <i class="fa-solid fa-bolt me-1" style="color:var(--orange);"></i>{{ current_session.tokens_used }} tokens
-        </span>
-        {% endif %}
-      </div>
-    </div>
+    <!-- Dark Mode Toggle -->
+    <script>
+        // Check for saved theme preference or system preference
+        const savedTheme = localStorage.getItem('theme');
+        const systemTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 
-    <!-- Messages -->
-    <div id="chatbotMessages" class="flex-grow-1 overflow-auto p-4 d-flex flex-column gap-3" style="max-height:500px;">
+        if (savedTheme) {
+            document.body.setAttribute('data-theme', savedTheme);
+        } else {
+            document.body.setAttribute('data-theme', systemTheme);
+        }
 
-      {% if not messages_list %}
-      <!-- Welcome message -->
-      <div class="p-3" style="max-width:80%;background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border);">
-        <div style="font-weight:600;color:var(--text-primary);">
-          <i class="fa-regular fa-hand-peace me-2"></i> Bonjour {{ request.user.first_name|default:request.user.username }} !
-        </div>
-        <div style="color:var(--text-secondary);margin-top:8px;font-size:.9rem;">
-          Je suis votre assistant personnel pour apprendre le français.
-          Je peux vous aider avec :
-          <ul style="margin-top:8px;margin-bottom:0;padding-left:20px;">
-            <li style="color:var(--text-secondary);">📝 La grammaire et la conjugaison</li>
-            <li style="color:var(--text-secondary);">📚 Le vocabulaire et les expressions</li>
-            <li style="color:var(--text-secondary);">✍️ La correction de vos textes</li>
-            <li style="color:var(--text-secondary);">🗣️ La prononciation et les règles</li>
-          </ul>
-        </div>
-        <div style="color:var(--text-muted);font-size:.8rem;margin-top:8px;">Posez votre première question !</div>
-      </div>
-      {% else %}
-      {% for msg in messages_list %}
-        {% if msg.role != 'system' %}
-        <div class="p-3" style="max-width:80%;{% if msg.role == 'user' %}align-self:flex-end;background:var(--violet);border-radius:var(--radius-md) var(--radius-md) 0 var(--radius-md);color:#fff;{% else %}background:var(--bg-card);border-radius:var(--radius-md) var(--radius-md) var(--radius-md) 0;border:1px solid var(--border);color:var(--text-secondary);{% endif %}">
-          {{ msg.content|linebreaks }}
-        </div>
-        {% endif %}
-      {% endfor %}
-      {% endif %}
-    </div>
-
-    <!-- Input -->
-    <div class="p-3 border-top" style="border-color:var(--border) !important;background:var(--bg-card);border-radius:0 0 var(--radius-md) 0;">
-      <form id="chatbotForm" data-session-id="{{ current_session.pk|default:'' }}">
-        {% csrf_token %}
-        <div class="input-group">
-          <textarea
-            id="chatbotInput"
-            class="form-control border-0 shadow-none"
-            placeholder="Posez votre question en français (ou en arabe)…"
-            rows="2"
-            style="resize:none;border-radius:12px 0 0 12px !important;background:var(--bg-surface);color:var(--text-primary);font-size:.9rem;"
-            maxlength="2000"></textarea>
-          <button type="submit" class="btn px-4" style="background:linear-gradient(135deg,var(--violet),var(--violet-light));color:#fff;border:none;border-radius:0 12px 12px 0 !important;">
-            <i class="fa-solid fa-paper-plane"></i>
-          </button>
-        </div>
-        <div class="d-flex justify-content-between align-items-center mt-2">
-          <small style="color:var(--text-muted);">
-            <kbd style="background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);padding:2px 8px;border-radius:4px;font-size:.7rem;">Enter</kbd> pour envoyer ·
-            <kbd style="background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);padding:2px 8px;border-radius:4px;font-size:.7rem;">Shift+Enter</kbd> nouvelle ligne
-          </small>
-          <small style="color:var(--text-muted);" id="charCount">0 / 2000</small>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-// Quick tip buttons
-document.querySelectorAll('.quick-tip').forEach(btn => {
-  btn.addEventListener('click', function() {
-    document.getElementById('chatbotInput').value = this.textContent.trim();
-    document.getElementById('chatbotForm').dispatchEvent(new Event('submit'));
-  });
-});
-
-// New session
-document.getElementById('newSessionBtn')?.addEventListener('click', async function() {
-  const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
-  const res = await fetch('/ai/chatbot/new/', { 
-    method: 'POST', 
-    headers: { 'X-CSRFToken': csrf,
-               'Content-Type': 'application/json' } 
-  });
-  const data = await res.json();
-  window.location.href = '/ai/chatbot/' + data.session_id + '/';
-});
-
-// Char counter
-document.getElementById('chatbotInput')?.addEventListener('input', function() {
-  document.getElementById('charCount').textContent = this.value.length + ' / 2000';
-});
-
-// Scroll to bottom on load
-const msgs = document.getElementById('chatbotMessages');
-if (msgs) msgs.scrollTop = msgs.scrollHeight;
-</script>
-{% endblock %}
+        // Theme toggle
+        const themeToggle = document.createElement('button');
+        themeToggle.className = 'btn btn-nav-auth btn-nav-auth-login position-fixed top-3 start-3 m-3 d-none d-md-block';
+        themeToggle.innerHTML = '<i class="bi ' + (systemTheme === 'dark' ? 'sun' : 'moon') + ' me-2"></i>';
+        themeToggle.style.zIndex = '1060';
+        themeToggle.title = 'Basculer le mode nuit/jour';
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeToggle.innerHTML = '<i class="bi ' + (newTheme === 'dark' ? 'sun' : 'moon') + ' me-2"></i>';
+        });
+        document.body.appendChild(themeToggle);
+    </script>
+</body>
+</html>
