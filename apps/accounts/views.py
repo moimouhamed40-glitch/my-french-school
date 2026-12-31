@@ -293,7 +293,7 @@ def user_list_view(request):
 def profile_view(request):
     """User profile page with edit form and stats."""
     user = request.user
-    profile, _ = user.student_profile if user.is_student else user.teacher_profile
+    profile = user.student_profile if user.is_student else user.teacher_profile
 
     # Count completed lessons across all courses
     from apps.courses.models import CourseProgress, Enrollment
