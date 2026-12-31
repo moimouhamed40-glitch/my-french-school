@@ -1,0 +1,121 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Détails du cours — {{ course.title }}{% endblock %}
+{% block breadcrumb %}{{ course.title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Détails du cours</h1>
+            <p class="page-subtitle">{{ course.title }}</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:teacher_dashboard' %}" class="btn-ghost"><i class="fa-solid fa-arrow-left"></i> Enseignant</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+
+    <!-- Course info card -->
+    <div class="col-12 col-lg-4">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-info-circle"></i></div>
+                    Informations du cours
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--violet),var(--violet-light));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;font-weight:700;flex-shrink:0;">📚</div>
+                <div>
+                    <div style="font-weight:600;font-size:1.2rem;color:var(--text-primary);">{{ course.title }}</div>
+                    <div style="font-size:.875rem;color:var(--text-muted);">Niveau {{ course.get_level_display }}</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div style="font-size:.875rem;color:var(--text-muted);">Description</div>
+                <p style="color:var(--text-secondary);margin-top:4px;line-height:1.6;white-space:pre-wrap;">{{ course.description }}</p>
+            </div>
+
+            {% if course.thumbnail %}
+            <div style="margin:16px 0;">
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" style="width:100%;border-radius:var(--radius-md);max-height:200px;object-fit:cover;">
+            </div>
+            {% endif %}
+
+            <div class="d-flex gap-3 mt-4">
+                <span style="color:var(--text-muted);font-size:.75rem;">{{ course.student_count|default:0 }} étudiants</span>
+                <span style="color:var(--text-muted);font-size:.75rem;">·</span>
+                <span style="color:var(--text-muted);font-size:.75rem;">{{ course.total_lessons|default:0 }} leçons</span>
+            </div>
+
+            {% if course.is_published %}
+            <span class="pill pill-mint" style="font-size:.65rem;">Publié</span>
+            {% else %}
+            <span class="pill pill-muted" style="font-size:.65rem;">Brouillon</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Enrolled students -->
+    <div class="col-12 col-lg-8">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);"><i class="fa-solid fa-users"></i></div>
+                    Inscriptions {{ enrollments.count }}
+                </div>
+            </div>
+
+            {% if enrollments %}
+            <div class="table-responsive">
+                <table class="table table-light table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Inscription</th>
+                            <th>Progression</th>
+                            <th>Note finale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                        <tr>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <div style="width:32px;height:32px;border-radius:50%;background:var(--bg-surface);font-weight:700;color:var(--text);font-size:.75rem;flex-shrink:0;">{{ enrollment.student.get_full_name|default:enrollment.student.username|slice:":3" }}</div>
+                                    <span style="font-weight:500;color:var(--text-primary);">{{ enrollment.student.get_full_name|default:enrollment.student.username }}</span>
+                                </div>
+                            </td>
+                            <td style="font-size:.75rem;color:var(--text-muted);">{{ enrollment.enrolled_at|date:"d M Y" }}</td>
+                            <td>
+                                {% if enrollment.is_completed %}
+                                <span class="pill pill-mint"><i class="fa-solid fa-check"></i> Terminé</span>
+                                {% else %}
+                                <span class="pill pill-muted">En cours</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size:.75rem;color:var(--text-muted);">{{ enrollment.final_grade|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+                <i class="fa-solid fa-user-graduate" style="font-size:2rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+                <p>Aucun étudiant inscrit pour le moment.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

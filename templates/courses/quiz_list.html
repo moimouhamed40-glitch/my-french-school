@@ -1,0 +1,62 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Quiz — {{ course.title }}{% endblock %}
+{% block breadcrumb %}{{ course.title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Quiz</h1>
+            <p class="page-subtitle">Cours : {{ course.title }}</p>
+        </div>
+        <div>
+            <a href="{% url 'courses:detail' course.slug %}" class="btn-ghost"><i class="fa-solid fa-arrow-left"></i> Retour au cours</a>
+        </div>
+    </div>
+</div>
+
+{% if quizzes %}
+    <div class="row g-4 mb-5">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <div class="section-header">
+                    <div class="section-title">
+                        <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-list-check"></i></div>
+                        Quiz disponibles
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    {% for quiz in quizzes %}
+                    <a href="{% url 'courses:quiz_take' course.slug quiz.id %}" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-surface);text-decoration:none;color:inherit;transition:all var(--transition);">
+                        <div style="flex:1;">
+                            <div style="font-weight:600;font-size:.9rem;color:var(--text-primary);">{{ quiz.title }}</div>
+                            <div style="font-size:.75rem;color:var(--text-muted);">{{ quiz.description|default:"Pas de description" }}</div>
+                        </div>
+                        <span class="pill pill-mint" style="font-size:.7rem;">{{ quiz.questions.count }} questions</span>
+                    </a>
+                    {% empty %}
+                    <div style="color:var(--text-muted);padding:20px;text-align:center;">
+                        Aucun quiz disponible pour le moment.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="row g-4 mb-5">
+        <div class="col-12">
+            <div class="glass-card p-4" style="text-align:center;">
+                <div style="font-size:3rem;margin-bottom:16px;opacity:.2;">📊</div>
+                <h3>Aucun quiz pour le moment</h3>
+                <p class="text-muted">Aucun quiz n'a été créé pour ce cours.</p>
+                <a href="#" class="btn-primary-gradient mt-3">Créer un quiz</a>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

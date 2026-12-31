@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr" data-theme="dark">
 <head>
@@ -178,17 +179,31 @@
 
                 <ul class="navbar-nav">
                     {% if user.is_authenticated %}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
-                               role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person me-2"></i>{{ user.username }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}">Tableau de bord</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Déconnexion</a></li>
-                            </ul>
-                        </li>
+                        {% if user.is_teacher %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
+                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person me-2"></i>{{ user.username }}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li><a class="dropdown-item" href="{% url 'accounts:teacher_dashboard' %}">Espace Enseignant</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Déconnexion</a></li>
+                                </ul>
+                            </li>
+                        {% else %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
+                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person me-2"></i>{{ user.username }}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}">Tableau de bord</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Déconnexion</a></li>
+                                </ul>
+                            </li>
+                        {% endif %}
                     {% else %}
                         <li class="nav-item">
                             <a class="btn btn-nav-auth btn-nav-auth-login me-2" href="{% url 'accounts:login' %}">Connexion</a>
@@ -264,5 +279,178 @@
         });
         document.body.appendChild(themeToggle);
     </script>
+    <script src="{% static 'js/confetti.js' %}"></script>
+
+<!-- Chatbot widget -->
+<div id="chatbot-widget" class="fixed bottom-3 start-3 mb-3 z-index-100">
+  <button id="chatbot-toggle" class="btn btn-mint btn-chat rounded-pill p-3 shadow-sm"
+          aria-label="Ouvrir le chatbot" style="width: 56px; height: 56px;">
+    <i class="fa-solid fa-comments me-2" style="font-size: 1.5rem;"></i>
+    <span class="badge bg-violet small" style="min-width: 20px; padding: 2px 6px;">FLE</span>
+  </button>
+</div>
+
+<div id="chatbot-panel" class="fixed bottom-3 start-3 end-0 mb-3 z-index-100 hidden"
+     style="width: 320px; transform: translateY(80px);">
+  <div class="card shadow-lg" style="border-radius: 20px; overflow: hidden; background: var(--bg-card);">
+    <div class="card-header bg-violet text-white py-3 px-4" style="border-radius: 20px 20px 0 0;">
+      <h5 class="mb-0"><i class="fa-solid fa-comments me-2"></i> Assistant FLE</h5>
+    </div>
+    <div class="card-body p-4 h-75 overflow-y-auto" style="max-height: 400px;">
+      <div id="chat-messages" style="height: 300px; overflow-y: auto; margin-bottom: 12px;">
+        <!-- Messages will be inserted here -->
+      </div>
+
+      <div class="input-group mb-3">
+        <input type="text" id="chat-input" class="form-control form-control-dark"
+               placeholder="Tapez votre message..." style="border-radius: 20px 0 0 20px;"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button id="chat-send" class="btn btn-primary-gradient" style="border-radius: 0 20px 20px 0; padding: 0 16px;">
+          <i class="fa-solid fa-arrow-up me-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Chatbot state
+  const chatbotToggle = document.getElementById('chatbot-toggle');
+  const chatbotPanel = document.getElementById('chatbot-panel');
+  const chatInput = document.getElementById('chat-input');
+  const chatSend = document.getElementById('chat-send');
+  const chatMessages = document.getElementById('chat-messages');
+
+  // Chatbot data - keyword-based responses (no external AI)
+  const chatResponses = {
+    'grammar': ['grammaire', 'conjugaison', 'temps', 'verbe', 'règle'],
+    'course': ['cours', 'apprendre', 'étude', 'programme'],
+    'encouragement': ['bon courage', 'encore', 'félicitation', 'well done'],
+    'phrases': ['phrase', 'expression', 'idiome', 'expression française'],
+    'default': ['aide', 'support', 'information']
+  };
+
+  function showChatbot() {
+    chatbotPanel.classList.remove('hidden');
+    chatbotPanel.style.transform = 'translateY(0)';
+    chatInput.focus();
+  }
+
+  function hideChatbot() {
+    chatbotPanel.style.transform = 'translateY(80px)';
+    setTimeout(() => {
+      chatbotPanel.classList.add('hidden');
+    }, 300);
+  }
+
+  function addMessage(text, type = 'user') {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `d-flex mb-3 ${type === 'user' ? 'justify-content-end' : 'justify-content-start'}`;
+    msgDiv.innerHTML = `
+      <div class="px-3 py-2 rounded-${type === 'user' ? 'right' : 'left'} max-w-80 ${type === 'user' ? 'bg-violet' : 'bg-surface'}"
+         style="color: white; ${type === 'user' ? 'margin-left: auto' : 'margin-right: auto'}; border-radius: 12px 12px 0 12px;">
+        ${text}
+      </div>
+      ${type !== 'user' ? `
+      <div class="px-3 py-2 rounded-${type === 'user' ? 'right' : 'left'} max-w-80 bg-secondary"
+           style="color: var(--muted); border-radius: 12px 12px 12px 0;">
+        <small>${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}</small>
+      </div>` : ''}
+    `;
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function getResponse(userInput) {
+    const input = userInput.toLowerCase().trim();
+
+    // Check for keyword matches
+    for (const [category, keywords] of Object.entries(chatResponses)) {
+      if (category !== 'default') {
+        for (const keyword of keywords) {
+          if (input.includes(keyword)) {
+            return getRandomResponse(category);
+          }
+        }
+      }
+    }
+
+    // Default response
+    return getRandomResponse('default');
+  }
+
+  function getRandomResponse(category) {
+    const responses = {
+      'grammar': [
+        'Les verbes au présent en français s\'terminent souvent par -er, -ir, -re.',
+        'Le passé composé se construit avec avoir ou être + le participe passé.',
+        'N\'oubliez pas l\'accord du participe passé avec le sujet lorsqu\'on utilise avoir !'
+      ],
+      'course': [
+        'Vous pouvez commencer par des cours de niveau A1 pour les débutants.',
+        'Il y a plus de 50 cours disponibles sur la plateforme.',
+        'Les cours sont organisés par niveau : A1, A2, B1 et par catégorie.'
+      ],
+      'encouragement': [
+        'Félicitations ! Continuez comme ça ! 🎉',
+        'Très bon progrès ! Vous y arrivez bien.',
+        'Bravo pour votre efforts ! Chaque jour compte.'
+      ],
+      'phrases': [
+        'Quelques phrases utiles : "Où est la gare ?", "Combien ça coûte ?", "Je m\'appelle...".',
+        'Les présentations en français : "Enchanté, je m\'appelle..."',
+        'Les formules de politesse : "S\'il vous plaît", "Merci", "Excusez-moi".'
+      ],
+      'default': [
+        'Je peux vous aider avec des conseils de grammaire, des phrases utiles ou des informations sur les cours.',
+        'Essayez de me poser une question sur la grammaire, le vocabulaire ou les cours.',
+        'Je suis là pour vous aider avec l\'apprentissage du français !'
+      ]
+    };
+    return responses[category] ? responses[category][Math.floor(Math.random() * responses[category].length)] : responses['default'][0];
+  }
+
+  function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    addMessage(text, 'user');
+    chatInput.value = '';
+
+    // Show typing indicator
+    addMessage('...', 'bot', false);
+    const typingIndicator = chatMessages.lastElementChild;
+    typingIndicator.className = 'd-flex mb-3 justify-content-start';
+
+    // Get response after a delay
+    setTimeout(() => {
+      const typingIndicatorEl = chatMessages.lastElementChild;
+      if (typingIndicatorEl && typingIndicatorEl.querySelector('small')) {
+        typingIndicatorEl.remove();
+      }
+
+      const response = getResponse(text);
+      addMessage(response, 'bot');
+    }, 800);
+  }
+
+  // Event listeners
+  chatSend.addEventListener('click', sendMessage);
+
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      sendMessage();
+    }
+  });
+
+  chatbotToggle.addEventListener('click', showChatbot);
+
+  // Close on outside click
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#chatbot-widget') && !e.target.closest('#chatbot-panel')) {
+      hideChatbot();
+    }
+  });
+</script>
 </body>
 </html>

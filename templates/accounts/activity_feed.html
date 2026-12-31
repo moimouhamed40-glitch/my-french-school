@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %>Activité récente — École FLE{% endblock %}
+{% block breadcrumb %}Activité{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Activité récente</h1>
+            <p class="page-subtitle">Dernières actions</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-clock"></i></div>
+                    Activité récente
+                </div>
+            </div>
+
+            {% if recent_completions or recent_quiz_passes or recent_comments %}
+            <div class="activity-list">
+
+                {% if recent_completions %}
+                <div class="activity-item mb-4 animate-in animate-in-d1">
+                    <div class="activity-icon" style="background:rgba(0,212,170,.15);color:var(--mint);">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Vous avez terminé une leçon</div>
+                        <div class="activity-meta">
+                            <span>{{ recent_completions.0.lesson.title }}</span>
+                            <span>/ {{ recent_completions.0.course.title }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if recent_quiz_passes %}
+                {% for attempt in recent_quiz_passes %}
+                <div class="activity-item mb-4 animate-in animate-in-d2">
+                    <div class="activity-icon" style="background:rgba(108,62,255,.15);color:var(--violet);">
+                        <i class="fa-solid fa-check-circle"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Quiz réussi</div>
+                        <div class="activity-meta">
+                            <span>Score : {{ attempt.score }} / {{ attempt.quiz.passing_score }}</span>
+                            <span>Quiz : {{ attempt.quiz.title }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                {% if recent_comments %}
+                {% for comment in recent_comments %}
+                <div class="activity-item mb-4 animate-in animate-in-d3">
+                    <div class="activity-icon" style="background:rgba(255,107,53,.15);color:var(--orange);">
+                        <i class="fa-solid fa-comment"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Nouveau commentaire</div>
+                        <div class="activity-meta">
+                            <span>Dans : {{ comment.lesson.title }}</span>
+                            <span>Cours : {{ comment.course.title }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+                <i class="fa-solid fa-clock" style="font-size:2rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+                <p>Aucune activité récente</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

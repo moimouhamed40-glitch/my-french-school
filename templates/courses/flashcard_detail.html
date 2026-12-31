@@ -1,0 +1,79 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block title %}Flasque — École FLE{% endblock %}
+{% block breadcrumb %}Flasque{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Flasque en cours</h1>
+            <p class="page-subtitle">{{ flashcard.word_fr }}</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="glass-card p-5 text-center">
+            <!-- Card Front (French) -->
+            <div id="flashcard-front" style="display:block;">
+                <div style="font-size:4rem; margin-bottom:16px;">{{ flashcard.word_fr }}</div>
+                <div style="opacity:0.7; font-size:1.2rem;">{{ flashcard.word_ar }}</div>
+                <hr style="margin: 20px 0;">
+                <p style="font-style:italic; color:var(--text-secondary); margin-bottom:16px;">{{ flashcard.example_fr|default:'—' }}</p>
+                <button onclick="flipCard()" class="btn-primary-gradient py-3 px-4" style="font-size:1rem;">
+                    <i class="fa-solid fa-arrow-down me-2"></i> Retour
+                </button>
+            </div>
+
+            <!-- Card Back (Arabic + Example) - initially hidden -->
+            <div id="flashcard-back" style="display:none;margin-top:24px;">
+                <div style="font-size:1.5rem; color:var(--mint); margin-bottom:8px;">{{ flashcard.word_ar }}</div>
+                <hr style="margin: 16px 0;">
+                <p style="font-style:italic; color:var(--text-secondary); margin-bottom:16px;">{{ flashcard.example_ar|default:'—' }}</p>
+                <p style="font-style:italic; color:var(--text-secondary); margin-bottom:16px;">{{ flashcard.example_fr|default:'—' }}</p>
+                <div style="margin-top:20px;">
+                    <button onclick="flipCard()" class="btn-ghost py-2 px-4" style="font-size:.8rem;">
+                        <i class="fa-solid fa-arrow-up me-2"></i> Retour
+                    </button>
+                    {% if request.user.is_authenticated %}
+                    <form method="post" action="{% url 'courses:flashcard_respond' flashcard.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary-gradient" style="font-size:.8rem;padding:4px 12px;">
+                            <i class="fa-solid fa-check me-2"></i> Je sais
+                        </button>
+                        <button type="submit" class="btn-ghost" style="font-size:.8rem;padding:4px 12px;">
+                            <i class="fa-solid fa-undo me-2"></i> À revoir
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+<script>
+let flipped = false;
+
+function flipCard() {
+    flipped = !flipped;
+    const front = document.getElementById('flashcard-front');
+    const back = document.getElementById('flashcard-back');
+
+    if (flipped) {
+        front.style.display = 'none';
+        back.style.display = 'block';
+    } else {
+        front.style.display = 'block';
+        back.style.display = 'none';
+    }
+}
+</script>

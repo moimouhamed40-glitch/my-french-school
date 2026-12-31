@@ -36,6 +36,28 @@
     </div>
 </div>
 
+<!-- Progress bar for enrolled students -->
+{% if is_enrolled and progress_pct > 0 or is_enrolled %}
+<div class="glass-card p-4 mb-4">
+    <div class="section-header">
+        <div class="section-title">
+            <div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);;"><i class="fa-solid fa-chart-pie"></i>
+            </div>
+            Progression
+        </div>
+        <span class="pill pill-mint" style="font-size:.7rem;">{{ progress_pct }}%</span>
+    </div>
+    <div class="progress-dark" style="height:8px;">
+        <div class="bar" data-width="{{ progress_pct }}" style="width:0%;"></div>
+    </div>
+    {% if progress_pct < 100 %}
+    <a href="{% url 'courses:lesson' course.slug lessons.first.id %}" class="btn-primary-gradient mt-3" style="font-size:.8rem;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;">
+        Continuer <i class="fa-solid fa-arrow-right"></i>
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
 <div class="row g-4">
     <!-- Main content -->
     <div class="col-lg-8 animate-in animate-in-d1">

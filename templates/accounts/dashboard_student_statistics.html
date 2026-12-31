@@ -1,0 +1,118 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Statistiques — École FLE{% endblock %}
+
+{% block content %}
+<div class="page-header animate-in">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <div class="page-eyebrow">
+                <i class="fa-solid fa-chart-bar me-2" style="color:var(--violet);"></i>
+                Statistiques
+            </div>
+            <h1 class="page-title">Analyse de votre progression</h1>
+            <p class="page-subtitle">Suivez vos performances et vos statistiques d'apprentissage</p>
+        </div>
+        <a href="{% url 'accounts:dashboard' %}" class="btn-ghost">
+            <i class="fa-solid fa-arrow-left me-2"></i> Retour au tableau de bord
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6 col-md-6 col-12 reveal">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet-light);">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    Progression globale
+                </div>
+                <div class="progress-bar mb-3">
+                    <div class="progress-bar-fill" style="width: 75%"></div>
+                </div>
+                <div class="text-muted small mt-2">75% complété</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 col-md-6 col-12 reveal">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);">
+                        <i class="fa-solid fa-list-check"></i>
+                        Leçons terminées
+                    </div>
+                    <div class="pill pill-mint" style="font-size:.7rem;">{{ lessons_completed }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 col-md-6 col-12 reveal">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet-light);">
+                        <i class="fa-solid fa-list-tasks"></i>
+                        Cours terminés
+                    </div>
+                    <div class="pill pill-mint" style="font-size:.7rem;">{{ courses_completed }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 col-md-6 col-12 reveal">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--orange-dim);color:var(--orange);">
+                        <i class="fa-solid fa-percentage"></i>
+                        Temps total
+                    </div>
+                    <div class="pill pill-mint" style="font-size:.7rem;">{{ total_time_minutes }}h</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 col-md-6 col-12 reveal">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet-light);">
+                        <i class="fa-solid fa-percent"></i>
+                        Score moyen
+                    </div>
+                    <div class="pill pill-mint" style="font-size:.7rem;">{{ avg_score }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-12 col-md-12 reveal">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);">
+                        <i class="fa-solid fa-clock"></i>
+                        Activité récente
+                    </div>
+                </div>
+                {% for activity in recent_activity %}
+                <div class="recent-activity-item" style="margin-bottom:12px; padding:10px; border-left: 4px solid var(--violet-dim);">
+                    <div class="text-muted small">{{ activity.completed_at|date:"d M" }}</div>
+                    <div class="text-white">{{ activity.description }}</div>
+                </div>
+                {% empty %}
+                <div class="text-muted small">Aucune activité récente.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

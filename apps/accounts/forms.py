@@ -74,7 +74,8 @@ class UserProfileForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['first_name', 'last_name', 'email', 'bio', 'avatar',
-                  'phone', 'date_of_birth', 'preferred_language', 'level']
+                  'phone', 'date_of_birth', 'preferred_language', 'level',
+                  'theme_preference', 'email_notifications']
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -84,6 +85,8 @@ class UserProfileForm(forms.ModelForm):
             'date_of_birth': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'preferred_language': forms.Select(attrs={'class': 'form-select'}),
             'level': forms.Select(attrs={'class': 'form-select'}),
+            'theme_preference': forms.Select(attrs={'class': 'form-select'}),
+            'email_notifications': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
 

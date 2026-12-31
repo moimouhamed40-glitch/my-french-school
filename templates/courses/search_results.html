@@ -1,0 +1,149 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block title %}Résultats de recherche — École FLE{% endblock %}
+{% block breadcrumb %}Recherche{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Résultats de recherche</h1>
+            {% if query %}<p class="page-subtitle">Pour "{{ query }}"{% endif %}</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    Recherche avancée
+                </div>
+            </div>
+
+            <form method="get" class="row g-3 mb-4" style="max-width:600px;">
+                <div class="col-md-6">
+                    <input type="text" name="q" class="form-control form-control-dark" placeholder="Rechercher un cours..." value="{{ query|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="level" class="form-select form-select-dark">
+                        <option value="">Niveau</option>
+                        {% for code, label in level_choices %}
+                        <option value="{{ code }}" {% if level == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="sort" class="form-select form-select-dark">
+                        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Nouveaux d'abord</option>
+                        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Populaires</option>
+                        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Note moyenne</option>
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <button type="submit" class="btn-primary-gradient w-100 py-3 px-4 mt-3">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+
+            {% if categories %}
+            <div class="mb-4">
+                <small>Filtrer par catégorie :</small><br>
+                {% for cat in categories %}
+                <a href="?q={{ query|default:'' }}&amp;category={{ cat.slug }}" style="font-size:.75rem;color:var(--text-muted);margin-right:8px;display:inline-block;">{{ cat.name }}</a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-light table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Cours</th>
+                        <th>Niveau</th>
+                        <th>Catégorie</th>
+                        <th>Note moyenne</th>
+                        <th>Inscrits</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in page_obj %}
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                {% if course.thumbnail %}
+                                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" style="width:48px;height:48px;border-radius:6px;object-fit:cover;">
+                                {% else %}
+                                    <div style="width:48px;height:48px;border-radius:6px;background:var(--bg-surface);color:var(--text);font-weight:700;font-size:.75rem;flex-shrink:0;">{{ course.title|slice:":3" }}</div>
+                                {% endif %}
+                                <span style="font-weight:500;color:var(--text-primary);">{{ course.title }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="pill pill-mint" style="font-size:.65rem;">
+                                {{ course.get_level_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if course.category %}
+                                <span class="pill pill-mint" style="font-size:.6rem;">{{ course.category.name }}</span>
+                            {% else %}
+                                <span class="text-muted" style="font-size:.6rem;">Aucune</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if course.ratings.exists %}
+                                <div style="font-size:.75rem;color:var(--violet);">{{ course.ratings.aggregate(Avg('score'))|default:'0'|floatformat:1 }}</div>
+                                <small class="text-muted">({{ course.ratings.count }} avis)</small>
+                            {% else %}
+                                <small class="text-muted">Non noté</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ course.enrolled_count|default:0 }} étudiants</small>
+                        </td>
+                        <td>
+                            <a href="{{ course.get_absolute_url }}" class="btn-ghost" style="font-size:.7rem;padding:2px 6px;">
+                                <i class="fa-solid fa-eye me-1"></i> Voir
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-center py-3">
+            {% if page_obj.has_previous %}
+            <a href="?q={{ query }}{% if level %}&amp;level={{ level }}{% endif %}{% if category %}&amp;category={{ category }}{% endif %}&amp;sort={{ sort }}&amp;page={{ page_obj.previous_page_number }}" class="btn-ghost mx-1" style="font-size:.75rem;">← Précédent</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?q={{ query }}{% if level %}&amp;level={{ level }}{% endif %}{% if category %}&amp;category={{ category }}{% endif %}&amp;sort={{ sort }}&amp;page={{ page_obj.next_page_number }}" class="btn-ghost mx-1" style="font-size:.75rm;;">Suivant →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+            <i class="fa-solid fa-magnifying-glass" style="font-size:2rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+            <p>Aucun cours trouvé correspondant à votre recherche.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

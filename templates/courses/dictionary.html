@@ -1,0 +1,107 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block title %}Dictionnaire Français-Arabe — École FLE{% endblock %}
+{% block breadcrumb %}Dictionnaire{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Dictionnaire Français-Arabe</h1>
+            <p class="page-subtitle">Recherche dans 100 mots français courants</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-search"></i></div>
+                    Recherche
+                </div>
+            </div>
+
+            <form method="get" class="row g-3 mb-4" style="max-width:600px;">
+                <div class="col-md-8">
+                    <input type="text" name="q" class="form-control form-control-dark" placeholder="Rechercher un mot français ou arabe..." value="{{ query|default:'' }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn-primary-gradient w-100 py-3 px-4">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+
+            {% if word_count %}
+            <p class="text-muted small">Base de données contenant {{ word_count }} mots français avec traductions arabes.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if results %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-list"></i></div>
+                    Résultats {{ results.count }} {{ word_count|default:100 }}
+                </div>
+            </div>
+
+            <div style="max-height: 500px; overflow-y: auto;">
+                {% for word in results %}
+                <div class="activity-item mb-3 p-3" style="border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);">
+                    <div style="display:flex;align-items:center;justify-content-between;">
+                        <div style="flex:1;">
+                            <div style="font-weight:600;color:var(--text-primary);font-size:1.1rem;">{{ word.fr }}</div>
+                            <div style="font-size:.8rem;color:var(--text-secondary);">{{ word.pron }}</div>
+                        </div>
+                        <div style="background:rgba(0,212,170,.15);color:var(--mint);font-weight:700;padding:2px 8px;border-radius:12px;font-size:.65rem;">
+                            arabe
+                        </div>
+                    </div>
+                    <div style="margin-top:4px; font-size:.85rem; color:var(--text-secondary);">
+                        {{ word.ar }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if not results %}
+            <div style="text-align:center;padding:16px;color:var(--text-muted);">
+                <i class="fa-solid fa-magnifying-glass" style="font-size:1.5rem;opacity:.3;"></i>
+                <p>Aucun mot trouvé. Essayez un autre terme.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-search"></i></div>
+                    Aucun résultat
+                </div>
+            </div>
+            <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+                <i class="fa-solid fa-magnifying-glass" style="font-size:2rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+                <p>Aucun mot trouvé correspondant à "{{ query }}".</p>
+                <p class="small mt-2">Essayez avec un autre terme ou parcourez la liste complète.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

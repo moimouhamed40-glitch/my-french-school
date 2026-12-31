@@ -177,8 +177,10 @@ AGORA_APP_ID = config('AGORA_APP_ID', default='')
 AGORA_APP_CERTIFICATE = config('AGORA_APP_CERTIFICATE', default='')
 
 # ─── EMAIL CONFIGURATION ──────────────────────────────────────────────────────
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = config('EMAIL_HOST', default='smtp.gmail.com')
+# Use console backend by default for testing; change to smtp backend in production
+# via env vars: EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = config('EMAIL_HOST', default='')
 EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
 EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')

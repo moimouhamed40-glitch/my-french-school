@@ -1,0 +1,102 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block title %}Flasques — École FLE{% endblock %}
+{% block breadcard %}Flasques{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Flasques</h1>
+            <p class="page-subtitle">Entraînement du vocabulaire</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-list"></i></div>
+                    Mes flasques
+                </div>
+            </div>
+
+            {% if flashcards %}
+            <div style="max-height: 400px; overflow-y: auto;">
+                {% for card in flashcards %}
+                <div class="activity-item mb-3 p-3" style="border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);transition:background 0.2s;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <div style="flex:1;">
+                            <div style="font-weight:600;color:var(--text-primary);">{{ card.word_fr }}</div>
+                            <div style="font-size:.75rem;color:var(--text-muted);difficulty: {{ card.get_difficulty_display|lower }};">
+                                {{ card.get_difficulty_display }} · Révision: {{ card.times_reviewed }}/{{ card.times_known|default:0 }} connu{{ card.times_known|plurialize }}
+                            </div>
+                        </div>
+                        <div style="width:30px;height:30px;border-radius:50%;background:var(--bg-surface);color:var(--text);font-weight:700;font-size:.6rem;flex-shrink:0;">{{ card.progress_percent }}%</div>
+                    </div>
+                    <div style="margin-top:4px;">
+                        <button onclick="flipCard(this)" class="btn-ghost" style="font-size:.65rem;padding:2px 6px;">
+                            Retour
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+                <i class="fa-solid fa-card-list" style="font-size:2rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+                <p>Aucune flasque pour le moment. <a href="{% url 'courses:flashcard_create' %}" class="text-primary">En créer une</a>.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if not flashcards %}
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-plus"></i></div>
+                    Créer une flasque
+                </div>
+            </div>
+            <form method="post" action="{% url 'courses:flashcard_respond' 0 %}" style="max-width:400px;margin:auto;">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <input type="hidden" name="learned" value="1">
+                    <textarea name="word_fr" rows="3" class="form-control form-control-dark" placeholder="Mot français" required style="border-radius:6px;padding:8px;font-family:'Inter',sans-serif;font-size:.85rem;"></textarea>
+                </div>
+                <div class="mb-3">
+                    <textarea name="word_ar" rows="3" class="form-control form-control-dark" placeholder="Traduction arabe" required style="border-radius:6px;padding:8px;font-family:'Inter',sans-serif;font-size:.85rem;"></textarea>
+                </div>
+                <div class="mb-3">
+                    <textarea name="example_fr" rows="2" class="form-control form-control-dark" placeholder="Exemple en français" style="border-radius:6px;padding:8px;font-family:'Inter',sans-serif;font-size:.85rem;"></textarea>
+                </div>
+                <div class="mb-3">
+                    <textarea name="example_ar" rows="2" class="form-control form-control-dark" placeholder="Exemple en arabe" style="border-radius:6px;padding:8px;font-family:'Inter',sans-serif;font-size:.85rem;"></textarea>
+                </div>
+                <button type="submit" class="btn-primary-gradient w-100 py-3 px-4">
+                    <i class="fa-solid fa-plus me-2"></i> Enregistrer la flasque
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+<script>
+function flipCard(btn) {
+    const card = btn.closest('.activity-item');
+    card.style.background = card.style.background === 'var(--violet)' ? 'var(--bg-card)' : 'var(--violet)';
+}
+</script>

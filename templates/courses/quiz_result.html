@@ -1,0 +1,99 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Résultats — {{ quiz.title }}{% endblock %}
+{% block breadcrumb %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Résultats du quiz</h1>
+            <p class="page-subtitle">{{ quiz.title }}</p>
+        </div>
+        <div>
+            <a href="{% url 'courses:quiz_list' course.slug %}" class="btn-ghost"><i class="fa-solid fa-arrow-left"></i> Retour aux quiz</a>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card p-5">
+    <div class="section-header">
+        <div class="section-title">
+            <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-trophy"></i></div>
+            Score
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6">
+            <div style="font-size:3rem;margin-bottom:10px;">{{ attempt.score }}/{{ passing_score|default:70 }} pts</div>
+            {% if attempt.passed %}
+                <span class="pill pill-mint"><i class="fa-solid fa-check"></i> Passé</span>
+            {% else %}
+                <span class="pill pill-error"><i class="fa-solid fa-xmark"></i> Non passé</span>
+            {% endif %}
+        </div>
+        <div class="col-6 text-end">
+            <div style="font-size:.875rem;color:var(--text-muted);">Taux de réussite : {{ attempt.score|floatformat:1 }} / {{ passing_score|default:70 }} pts</div>
+        </div>
+    </div>
+
+    <div class="section-header" style="margin-top:24px;">
+        <div class="section-title">
+            <div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);"><i class="fa-solid fa-list"></i></div>
+            Revue détaillée
+        </div>
+    </div>
+
+    <div style="max-height:400px;overflow-y:auto;">
+        {% for item in review %}
+        <div class="question-review mb-4 p-3" style="border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="question-review-number" style="font-size:.875rem;color:var(--text-muted);">Question {{ item.question.order }}</div>
+                <div class="question-review-points" style="font-size:.75rem;color:var(--text-muted);">{{ item.question.points }} pts</div>
+            </div>
+            <h5 class="question-review-text mb-3" style="font-weight:600;color:var(--text-primary);">{{ item.question.text }}</h5>
+
+            <div class="d-flex gap-3 flex-wrap">
+                <div class="choice-item" style="flex:1;margin-bottom:8px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="width:12px;height:12px;border-radius:50%;background:{% if item.is_correct_user %}var(--success){% else %}var(--muted){% endif};border:2px solid var(--bg);"></span>
+                        <span style="font-weight:500;color:var(--text-primary);">{{ item.is_correct_user|yesno:"Votre réponse,Fausse réponse" }}</span>
+                    </div>
+                    <p style="font-size:.75rem;color:var(--text-muted);">{{ item.question.text|truncatechars:40 }}</p>
+                </div>
+
+                {% if item.correct_choice %}
+                    <div class="choice-item" style="flex:1;margin-bottom:8px;border-left:3px solid var(--violet);padding-left:12px;">
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span style="width:12px;height:12px;border-radius:50%;background:var(--success);border:2px solid var(--bg);"></span>
+                            <span style="font-weight:500;color:var(--success);">Bonne réponse</span>
+                        </div>
+                        <p style="font-size:.75rem;color:var(--text-muted);">{{ item.correct_choice.text }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if not attempt.passed %}
+    <div class="mt-5 text-center">
+        <a href="{% url 'courses:quiz_take' course.slug quiz.id %}" class="btn-primary-gradient w-100 py-3 px-5">
+            <i class="fa-solid fa-redo me-2"></i> Réessayer le quiz
+        </a>
+    </div>
+{% endif %}
+
+{% if attempt.passed %}
+    <div class="mt-5 text-center">
+        <a href="{% url 'courses:quiz_certificate' course.slug quiz.id %}" class="btn-primary-gradient w-100 py-3 px-5">
+            <i class="fa-solid fa-certificate me-2"></i> Voir le certificat
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}

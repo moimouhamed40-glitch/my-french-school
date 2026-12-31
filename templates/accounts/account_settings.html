@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paramètres de compte — École FLE{% endblock %}
+{% block breadcrumb %}Paramètres{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Paramètres de compte</h1>
+            <p class="page-subtitle">{{ user.get_full_name|default:user.username }}</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:logout' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-gear"></i></div>
+                    Préférences du compte
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label-dark" for="theme_preference">Thème préféré</label>
+                        <select name="theme_preference" id="theme_preference" class="form-select form-control-dark" style="max-width:300px;">
+                            <option value="dark" {% if user.theme_preference == 'dark' %}selected{% endif %}>Sombre</option>
+                            <option value="light" {% if user.theme_preference == 'light' %}selected{% endif %}>Clair</option>
+                            <option value="auto" {% if user.theme_preference == 'auto' %}selected{% endif %}>Automatique (système)</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-dark" for="email_notifications">Notifications par email</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="email_notifications" id="email_notifications" {% if user.email_notifications %}checked{% endif %}>
+                            <label class="form-check-label" for="email_notifications">Recevoir des emails concernant les nouvelles leçons, les mises à jour du cours et les annonces</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn-primary-gradient w-100 py-3 px-4" style="font-size:1rem;">
+                        <i class="fa-solid fa-save me-2"></i> Enregistrer les préférences
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

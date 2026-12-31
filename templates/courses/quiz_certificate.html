@@ -1,0 +1,55 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Certificat — {{ quiz.title }}{% endblock %}
+{% block breadcrumb %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Félicitations !</h1>
+            <p class="page-subtitle">Quiz {{ quiz.title }}</p>
+        </div>
+        <div>
+            <a href="{% url 'courses:quiz_list' course.slug %}" class="btn-ghost"><i class="fa-solid fa-arrow-left"></i> Retour</a>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card p-5 text-center">
+    <div style="font-size:4rem;margin-bottom:20px;opacity:.8;">🏆</div>
+
+    <h2 class="mb-3">Certificat de réussite</h2>
+
+    <div class="mb-4">
+        <div style="font-size:1.5rem;font-weight:700;color:var(--violet);">{{ attempt.score }} / {{ passing_score|default:70 }}</div>
+        <div style="font-size:.875rem;color:var(--text-muted);">points obtenus</div>
+    </div>
+
+    <div class="mb-4">
+        <div style="font-weight:600;color:var(--text-primary);">Quiz : {{ quiz.title }}</div>
+        <div style="font-size:.875rem;color:var(--text-muted);">Cours : {{ course.title }}</div>
+    </div>
+
+    <div class="mb-5">
+        <div style="font-weight:500;color:var(--text-primary);">Niveau : {{ quiz.level|default:"A2" }}</div>
+        <div style="font-size:.875rem;color:var(--text-muted);">Date de réussite : {{ attempt.started_at|date:"d F Y" }}</div>
+    </div>
+
+    <hr style="margin:30px 0;border-color:var(--border);">
+
+    <p class="mb-0" style="color:var(--text-muted);font-size:.875rem;">
+        Cette certification atteste que vous avez réussi le quiz {{ quiz.title }}
+        avec un score de {{ attempt.score }} points sur {{ passing_score|default:70 }} points requis.
+    </p>
+</div>
+
+<div class="mt-5 text-center">
+    <button onclick="window.print()" class="btn-primary-gradient py-3 px-5">
+        <i class="fa-solid fa-print me-2"></i> Imprimer le certificat
+    </button>
+</div>
+
+{% endblock %}

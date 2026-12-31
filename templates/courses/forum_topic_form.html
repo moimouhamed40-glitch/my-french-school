@@ -1,0 +1,58 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Nouveau sujet — École FLE{% endblock %}
+{% block breadcrumb %}Nouveau sujet{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Nouveau sujet</h1>
+            <p class="page-subtitle">{{ course.title }}</p>
+        </div>
+        <div>
+            <a href="{% url 'courses:forum_topic_list' course.slug %}" class="btn-ghost"><i class="fa-solid fa-arrow-left"></i> Retour</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-pen"></i></div>
+                    Créer un nouveau sujet
+                </div>
+            </div>
+
+            <form method="post" style="max-width:600px;">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_title" class="form-label-dark">Titre du sujet</label>
+                    {{ form.title }}
+                    <small class="form-text text-muted">Gardez-le concis et descriptif</small>
+                </div>
+                <div class="mb-4">
+                    <label for="id_body" class="form-label-dark">Sujet et détails</label>
+                    {{ form.body }}
+                    <small class="form-text text-muted">Description détaillée de votre question ou ressource</small>
+                </div>
+                <div class="mb-3">
+                    <label for="id_status" class="form-label-dark">Statut</label>
+                    {{ form.status }}
+                    <small class="form-text text-muted">Par défaut: Ouvert</small>
+                </div>
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn-primary-gradient w-100 py-3 px-4" style="font-size:1rem;">
+                        <i class="fa-solid fa-paper-plane me-2"></i> Publier le sujet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

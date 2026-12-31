@@ -1,8 +1,278 @@
 {% extends 'base_dashboard.html' %}
 {% load static %}
 {% block title %}Tableau de bord{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script>
+  // Initialize charts when data is available
+  document.addEventListener('DOMContentLoaded', function() {
+    const chartData = {{ chart_data | safe }};
+
+    // Lessons per week line chart
+    const weeksCtx = document.getElementById('lessonsPerWeekChart').getContext('2d');
+    const lessonsPerWeekChart = new Chart(weeksCtx, {
+      type: 'line',
+      data: {
+        labels: ['Semaine 1', 'Semaine 2', 'Semaine 3', 'Semaine 4'],
+        datasets: [{
+          label: 'Leçons terminées',
+          data: {{ weeks_data_json | safe }},
+          backgroundColor: 'rgba(0, 212, 170, 0.2)',
+          borderColor: 'var(--mint)',
+          tension: 0.1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        },
+        scales: {
+          y: { display: false, beginAtZero: true },
+          x: { display: false }
+        }
+      }
+    });
+
+    // Progress by category pie chart
+    const categoryCtx = document.getElementById('progressByCategoryChart').getContext('2d');
+    const progressByCategoryChart = new Chart(categoryCtx, {
+      type: 'pie',
+      data: {
+        labels: {{ categories_json | safe }},
+        datasets: [{
+          data: {{ completed_values_json | safe }},
+          backgroundColor: [
+            'rgba(108, 62, 255, 0.6)',
+            'rgba(0, 212, 170, 0.6)',
+            'rgba(255, 107, 53, 0.6)',
+            'rgba(59, 130, 246, 0.6)'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+    // Quiz scores bar chart
+    const scoresCtx = document.getElementById('quizScoresChart').getContext('2d');
+    const quizScoresChart = new Chart(scoresCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Quiz 5'],
+        datasets: [{
+          label: 'Score moyen',
+          data: {{ quiz_scores | safe | map:"avg_score" | safe }},
+          backgroundColor: 'rgba(108, 62, 255, 0.6)',
+          borderColor: 'var(--violet)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: true }
+        },
+        scales: {
+          y: { beginAtZero: true, display: false },
+          x: { display: false }
+        }
+      }
+    });
+  });
+</script>
 {% block breadcrumb %}Tableau de bord{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script>
+  // Initialize charts when data is available
+  document.addEventListener('DOMContentLoaded', function() {
+    const chartData = {{ chart_data | safe }};
+
+    // Lessons per week line chart
+    const weeksCtx = document.getElementById('lessonsPerWeekChart').getContext('2d');
+    const lessonsPerWeekChart = new Chart(weeksCtx, {
+      type: 'line',
+      data: {
+        labels: ['Semaine 1', 'Semaine 2', 'Semaine 3', 'Semaine 4'],
+        datasets: [{
+          label: 'Leçons terminées',
+          data: {{ weeks_data_json | safe }},
+          backgroundColor: 'rgba(0, 212, 170, 0.2)',
+          borderColor: 'var(--mint)',
+          tension: 0.1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        },
+        scales: {
+          y: { display: false, beginAtZero: true },
+          x: { display: false }
+        }
+      }
+    });
+
+    // Progress by category pie chart
+    const categoryCtx = document.getElementById('progressByCategoryChart').getContext('2d');
+    const progressByCategoryChart = new Chart(categoryCtx, {
+      type: 'pie',
+      data: {
+        labels: {{ categories_json | safe }},
+        datasets: [{
+          data: {{ completed_values_json | safe }},
+          backgroundColor: [
+            'rgba(108, 62, 255, 0.6)',
+            'rgba(0, 212, 170, 0.6)',
+            'rgba(255, 107, 53, 0.6)',
+            'rgba(59, 130, 246, 0.6)'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+    // Quiz scores bar chart
+    const scoresCtx = document.getElementById('quizScoresChart').getContext('2d');
+    const quizScoresChart = new Chart(scoresCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Quiz 5'],
+        datasets: [{
+          label: 'Score moyen',
+          data: {{ quiz_scores | safe | map:"avg_score" | safe }},
+          backgroundColor: 'rgba(108, 62, 255, 0.6)',
+          borderColor: 'var(--violet)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: true }
+        },
+        scales: {
+          y: { beginAtZero: true, display: false },
+          x: { display: false }
+        }
+      }
+    });
+  });
+</script>
 {% block nav_dashboard %}active{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script>
+  // Initialize charts when data is available
+  document.addEventListener('DOMContentLoaded', function() {
+    const chartData = {{ chart_data | safe }};
+
+    // Lessons per week line chart
+    const weeksCtx = document.getElementById('lessonsPerWeekChart').getContext('2d');
+    const lessonsPerWeekChart = new Chart(weeksCtx, {
+      type: 'line',
+      data: {
+        labels: ['Semaine 1', 'Semaine 2', 'Semaine 3', 'Semaine 4'],
+        datasets: [{
+          label: 'Leçons terminées',
+          data: {{ weeks_data_json | safe }},
+          backgroundColor: 'rgba(0, 212, 170, 0.2)',
+          borderColor: 'var(--mint)',
+          tension: 0.1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        },
+        scales: {
+          y: { display: false, beginAtZero: true },
+          x: { display: false }
+        }
+      }
+    });
+
+    // Progress by category pie chart
+    const categoryCtx = document.getElementById('progressByCategoryChart').getContext('2d');
+    const progressByCategoryChart = new Chart(categoryCtx, {
+      type: 'pie',
+      data: {
+        labels: {{ categories_json | safe }},
+        datasets: [{
+          data: {{ completed_values_json | safe }},
+          backgroundColor: [
+            'rgba(108, 62, 255, 0.6)',
+            'rgba(0, 212, 170, 0.6)',
+            'rgba(255, 107, 53, 0.6)',
+            'rgba(59, 130, 246, 0.6)'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+    // Quiz scores bar chart
+    const scoresCtx = document.getElementById('quizScoresChart').getContext('2d');
+    const quizScoresChart = new Chart(scoresCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Quiz 5'],
+        datasets: [{
+          label: 'Score moyen',
+          data: {{ quiz_scores | safe | map:"avg_score" | safe }},
+          backgroundColor: 'rgba(108, 62, 255, 0.6)',
+          borderColor: 'var(--violet)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: true }
+        },
+        scales: {
+          y: { beginAtZero: true, display: false },
+          x: { display: false }
+        }
+      }
+    });
+  });
+</script>
 {% block content %}
 
 <!-- WELCOME HEADER -->
@@ -61,6 +331,60 @@
       {% if upcoming_sessions.count %}<div class="stat-trend up"><span class="live-dot"></span> Planifiées</div>{% endif %}
     </div>
   </div>
+</div>
+
+<!-- OVERALL PROGRESS -->
+<div class="glass-card p-4 mb-4 animate-in animate-in-d1">
+  <div class="section-header">
+    <div class="section-title">
+      <div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);;"><i class="fa-solid fa-chart-pie"></i>
+      </div>
+      Progression globale
+    </div>
+    <span class="pill pill-mint" style="font-size:.7rem;">{{ overall_progress_pct }}%</span>
+  </div>
+  <div class="progress-dark" style="height:8px;">
+    <div class="bar" data-width="{{ overall_progress_pct }}" style="width:0%;"></div>
+  </div>
+  <div class="text-muted small mt-2">{{ completed_lessons_count }} / {{ total_lessons }} leçons terminées</div>
+</div>
+
+<!-- CHART CARDS ROW -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="glass-card p-3">
+      <canvas id="lessonsPerWeekChart" width="200" height="50" style="min-width: 200px; height: 50px; max-width: 100%;"></canvas>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="glass-card p-3">
+      <canvas id="progressByCategoryChart" width="200" height="50" style="min-width: 200px; height: 50px; max-width: 100%;"></canvas>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="glass-card p-3">
+      <canvas id="quizScoresChart" width="200" height="50" style="min-width: 200px; height: 50px; max-width: 100%;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVITE RECENTE -->
+<div class="glass-card p-4 mb-4 animate-in animate-in-d2">
+  <div class="section-header">
+    <div class="section-title">
+      <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet-light);;"><i class="fa-solid fa-history"></i>
+      </div>
+      Activité récente
+    </div>
+  </div>
+  {% for activity in recent_activity %}
+  <div style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);margin-bottom:8px;">
+    <div class="font-weight:600;font-size:.8rem;color:var(--text-primary);">{{ activity.description }}</div>
+    <div class="font-size:.7rem;color:var(--text-muted);">{{ activity.completed_at|date:"d M H:i" }}</div>
+  </div>
+  {% empty %}
+  <div class="text-muted small">Aucune activité récente.</div>
+  {% endfor %}
 </div>
 
 <div class="row g-4">
@@ -172,6 +496,43 @@
       {% endfor %}
     </div>
 
+    <!-- SMART RECOMMENDATIONS -->
+    <div class="glass-card p-4 mb-4 animate-in animate-in-d4">
+      <div class="section-title mb-3">
+        <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-magic"></i></div>
+        Recommandations intelligentes
+      </div>
+      {% if recommended_courses %}
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:.78rem;color:var(--text-secondary);margin-bottom:4px;">Continuer l'apprentissage</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          {% for course in recommended_courses|slice:":3" %}
+          <a href="{{ course.get_absolute_url }}" class="nav-item-link" style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="width:36px;height:36px;border-radius:8px;background:var(--bg-surface);color:var(--text);font-weight:700;font-size:.8rem;flex-shrink:0;">{{ course.level }}</div>
+              <div>
+                <span style="font-weight:600;color:var(--text-primary);">{{ course.title|truncatechars:25 }}</span>
+                <span style="font-size:.65rem;color:var(--text-muted);">{{ course.total_lessons }} leçons</span>
+              </div>
+            </div>
+            <small style="color:var(--text-muted);">{{ course.get_absolute_url|slice:":20" }}</small>
+          </a>
+          {% endfor %}
+        </div>
+
+        <div style="margin-top:8px;font-size:.7rem;color:var(--text-muted);">
+          <strong>Suggestions pour vous :</strong> basées sur votre niveau ({% if request.user.level %}{{ request.user.level }}{% else %}A1{% endif %}) et vos cours complétés
+        </div>
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:24px 16px;color:var(--text-muted);">
+        <i class="fa-solid fa-magnet" style="font-size:2rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+        <p>Aucune suggestion pour le moment.</p>
+        <p class="small">Terminez vos cours actuels pour obtenir des recommandations personnalisées.</p>
+      </div>
+      {% endif %}
+    </div>
+
     <!-- NOTIFICATIONS -->
     {% if notifications %}
     <div class="glass-card p-4 mb-4 animate-in animate-in-d3">
@@ -225,3 +586,93 @@
   </div>
 </div>
 {% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script>
+  // Initialize charts when data is available
+  document.addEventListener('DOMContentLoaded', function() {
+    const chartData = {{ chart_data | safe }};
+
+    // Lessons per week line chart
+    const weeksCtx = document.getElementById('lessonsPerWeekChart').getContext('2d');
+    const lessonsPerWeekChart = new Chart(weeksCtx, {
+      type: 'line',
+      data: {
+        labels: ['Semaine 1', 'Semaine 2', 'Semaine 3', 'Semaine 4'],
+        datasets: [{
+          label: 'Leçons terminées',
+          data: {{ weeks_data_json | safe }},
+          backgroundColor: 'rgba(0, 212, 170, 0.2)',
+          borderColor: 'var(--mint)',
+          tension: 0.1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        },
+        scales: {
+          y: { display: false, beginAtZero: true },
+          x: { display: false }
+        }
+      }
+    });
+
+    // Progress by category pie chart
+    const categoryCtx = document.getElementById('progressByCategoryChart').getContext('2d');
+    const progressByCategoryChart = new Chart(categoryCtx, {
+      type: 'pie',
+      data: {
+        labels: {{ categories_json | safe }},
+        datasets: [{
+          data: {{ completed_values_json | safe }},
+          backgroundColor: [
+            'rgba(108, 62, 255, 0.6)',
+            'rgba(0, 212, 170, 0.6)',
+            'rgba(255, 107, 53, 0.6)',
+            'rgba(59, 130, 246, 0.6)'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+    // Quiz scores bar chart
+    const scoresCtx = document.getElementById('quizScoresChart').getContext('2d');
+    const quizScoresChart = new Chart(scoresCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Quiz 5'],
+        datasets: [{
+          label: 'Score moyen',
+          data: {{ quiz_scores | safe | map:"avg_score" | safe }},
+          backgroundColor: 'rgba(108, 62, 255, 0.6)',
+          borderColor: 'var(--violet)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: true }
+        },
+        scales: {
+          y: { beginAtZero: true, display: false },
+          x: { display: false }
+        }
+      }
+    });
+  });
+</script>

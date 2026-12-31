@@ -5,6 +5,7 @@ Custom User model with role-based access control.
 Roles: admin, teacher, student, guest
 """
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -48,9 +49,19 @@ class User(AbstractUser):
     date_of_birth = models.DateField(null=True, blank=True, verbose_name=_('Date de naissance'))
     preferred_language = models.CharField(
         max_length=5,
-        choices=[('fr', 'Français'), ('ar', 'العربية')],
+        choices=[('fr', 'Français'), ('ar', 'العربية'), ('en', 'English')],
         default='fr',
         verbose_name=_('Langue préférée'),
+    )
+    theme_preference = models.CharField(
+        max_length=10,
+        choices=[('dark', 'Sombre'), ('light', 'Clair'), ('auto', 'Automatique')],
+        default='dark',
+        verbose_name=_('Thème préféré'),
+    )
+    email_notifications = models.BooleanField(
+        default=True,
+        verbose_name=_('Notifications par email'),
     )
     is_email_verified = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -111,6 +122,104 @@ class StudentProfile(models.Model):
         return f"Profil de {self.user.username}"
 
 
+class Progress(models.Model):
+    """Track student progress through courses and lessons."""
+
+    class ProgressStatus(models.TextChoices):
+        IN_PROGRESS = 'in_progress', _('En cours')
+        COMPLETED = 'completed', _('Terminé')
+        NOT_STARTED = 'not_started', _('Non commencé')
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='progress',
+    )
+    course = models.ForeignKey(
+        'courses.Course',
+        on_delete=models.CASCADE,
+        related_name='progress',
+    )
+    lesson = models.ForeignKey(
+        'courses.Lesson',
+        on_delete=models.CASCADE,
+        related_name='progress',
+    )
+    completed = models.BooleanField(default=False)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    time_spent_seconds = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        unique_together = ['student', 'course', 'lesson']
+        ordering = ['-completed_at']
+        verbose_name = _('Progression')
+
+    def __str__(self):
+        return f"{self.student.username} → {self.course.title} - {self.lesson.title} {'✓' if self.completed else '○'}"
+
+    @property
+    def status(self):
+        return self.ProgressStatus.COMPLETED if self.completed else self.ProgressStatus.IN_PROGRESS
+
+    @property
+    def description(self):
+        status_text = _('Terminé') if self.completed else _('En cours')
+        return f"{self.course.title} — {self.lesson.title} ({status_text})"
+
+
+class Badge(models.Model):
+    """Platform badges/achievements awarded to students."""
+
+    class BadgeType(models.TextChoices):
+        FIRST_LESSON = 'first_lesson', _('Première leçon')
+        FIVE_LESSONS = 'five_lessons', _('5 leçons')
+        TEN_LESSONS = 'ten_lessons', _('10 leçons')
+        ONE_COURSE = 'one_course', _('1er cours')
+        SEVEN_DAY_STREAK = 'seven_day_streak', _('7 jours de connexion')
+        FIFTEEN_DAY_STREAK = 'fifteen_day_streak', _('15 jours de connexion')
+        THIRTY_DAY_STREAK = 'thirty_day_streak', _('30 jours de connexion')
+
+    name = models.CharField(max_length=100, verbose_name=_('Nom'))
+    badge_type = models.CharField(
+        max_length=30,
+        choices=BadgeType.choices,
+        verbose_name=_('Type de badge'),
+    )
+    description = models.TextField(verbose_name=_('Description'))
+    icon = models.CharField(max_length=50, verbose_name=_('Icône'))
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = _('Badge')
+        verbose_name_plural = _('Badges')
+
+    def __str__(self):
+        return f"{self.name} ({self.get_badge_type_display()})"
+
+
+class StudentBadge(models.Model):
+    """Link between a student and an awarded badge."""
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='student_badges',
+    )
+    badge = models.ForeignKey(
+        Badge,
+        on_delete=models.CASCADE,
+    )
+    earned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ['student', 'badge']
+        verbose_name = _('Badge élève')
+
+    def __str__(self):
+        return f"{self.student.username} → {self.badge.name}"
+
+
 class TeacherProfile(models.Model):
     """Extended profile for teachers."""
 
@@ -156,3 +265,42 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.title} → {self.user.username}"
+
+
+class DictationSession(models.Model):
+    """Track dictation practice sessions."""
+
+    class Status(models.TextChoices):
+        IN_PROGRESS = 'in_progress', _('En cours')
+        COMPLETED = 'completed', _('Terminé')
+        ABANDONED = 'abandoned', _('Abandonné')
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='dictation_sessions',
+    )
+    score = models.PositiveIntegerField(default=0, verbose_name='Score')
+    total_words = models.PositiveIntegerField(default=0, verbose_name='Total mots')
+    correct_words = models.PositiveIntegerField(default=0, verbose_name='Mots justes')
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.IN_PROGRESS,
+    )
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _('Session de dictée')
+        verbose_name_plural = _('Sessions de dictée')
+        ordering = ['-started_at']
+
+    def __str__(self):
+        return f"Dictée de {self.user.username} - {self.get_status_display()} ({self.score}/{self.total_words})"
+
+    @property
+    def progress_percent(self):
+        if self.total_words == 0:
+            return 0
+        return int((self.correct_words / self.total_words) * 100)

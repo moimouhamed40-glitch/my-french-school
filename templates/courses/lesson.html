@@ -1,6 +1,5 @@
 {% extends 'base_dashboard.html' %}
 {% load static %}
-{% load extras %}
 
 {% block title %}{{ lesson.title }} — École FLE{% endblock %}
 {% block breadcrumb %}{{ lesson.title }}{% endblock %}
@@ -10,6 +9,86 @@
 {% block content %}
 
 <style>
+/* TTS button styles */
+.tts-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+</style>
+
+<script>
+    // Check for Web Speech API support
+    const hasSpeechSynthesis = 'speechSynthesis' in window;
+
+    // Initialize voices array
+    let voices = [];
+
+    // Load available voices
+    if (hasSpeechSynthesis) {
+        window.speechSynthesis.addEventListener('voiceschanged', () => {
+            voices = window.speechSynthesis.getVoices();
+        });
+        // Load voices after a short delay
+        setTimeout(() => {
+            voices = window.speechSynthesis.getVoices();
+        }, 100);
+    }
+
+    // TTS function
+    function speakFrench(text) {
+        if (!hasSpeechSynthesis) {
+            alert('API de synthèse vocale non supportée dans ce navigateur.');
+            return;
+        }
+
+        // Cancel any ongoing speech
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+
+        // Find French voice
+        const frenchVoice = voices.find(voice =>
+            voice.lang === 'fr-FR' || voice.name.includes('French') || voice.name.includes('français')
+        );
+
+        if (frenchVoice) {
+            utterance.voice = frenchVoice;
+        }
+
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        utterance.onend = () => {
+            console.log('Speech finished');
+        };
+
+        window.speechSynthesis.speak(utterance);
+    }
+</script>
+
+<div class="page-header mb-4">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">{{ lesson.title }}</h1>
+            <p class="page-subtitle">{{ lesson.description }}</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<!-- TTS Button -->
+{% if lesson.content or lesson.video_url or lesson.video_file %}
+<div class="tts-btn" id="tts-btn" style="display:none;">
+    <button class="btn-primary-gradient" onclick="speakFrench('{{ lesson.content|default:''|escape }}')" aria-label="Écouter le contenu de la leçon">
+        <i class="fa-solid fa-volume-up me-2"></i> Écouter
+    </button>
+</div>
+{% endif %}
 .glass-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -101,6 +180,10 @@
     background: rgba(0,212,170,.15);
     color: var(--mint);
 }
+.pill-violet {
+    background: rgba(108,62,255,.15);
+    color: var(--violet);
+}
 .page-header {
     margin-bottom: 28px;
 }
@@ -124,7 +207,6 @@
     color: var(--text-muted);
     font-size: .88rem;
     margin-top: 6px;
-}
 </style>
 
 <div class="page-header animate-in">
@@ -139,6 +221,11 @@
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <a href="{% url 'courses:detail' course.slug %}" class="btn-ghost"><i class="fa-solid fa-arrow-left"></i> Retour</a>
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'courses:like_lesson' lesson.id %}" class="btn-ghost like-btn" id="like-btn" style="font-size:.8rem;">
+                    <i class="fa-solid fa-heart" id="like-icon" style="color:var(--muted);"></i> {{ lesson.likes.count }}
+                </a>
+            {% endif %}
         </div>
     </div>
 </div>
@@ -151,9 +238,9 @@
             {% if lesson.lesson_type == 'video' %}
                 {% if lesson.video_url %}
                 <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:var(--radius-md);background:var(--bg-card);">
-                    <iframe 
-                        src="{{ lesson.video_url|embed_url }}" 
-                        style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" 
+                    <iframe
+                        src="{{ lesson.video_url|embed_url }}"
+                        style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
                         allowfullscreen>
                     </iframe>
                 </div>
@@ -214,16 +301,49 @@
         </div>
         {% endif %}
 
-        <!-- Navigation entre les leçons -->
-        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-            {% if prev_lesson %}
-            <a href="{% url 'courses:lesson' course.slug prev_lesson.id %}" class="btn-ghost"><i class="fa-solid fa-arrow-left"></i> Leçon précédente</a>
-            {% else %}
-            <span></span>
+        <!-- Commentaires -->
+        <div class="glass-card p-4 mb-4" id="comments-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-comment"></i></div>
+                    Commentaires {{ lesson.comments.count }}
+                </div>
+            </div>
+
+            {% if request.user.is_authenticated %}
+            <form method="post" id="comment-form" style="margin-bottom:16px;">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <textarea name="text" rows="2" class="form-control form-control-dark" placeholder="Ajouter un commentaire..." required style="border-radius:6px;padding:8px;font-family:'Inter',sans-serif;font-size:.85rem;"></textarea>
+                </div>
+                <button type="submit" class="btn-primary-gradient w-100 py-3 px-4" style="font-size:1rem;">
+                    <i class="fa-solid fa-paper-plane me-2"></i> Publier
+                </button>
+            </form>
             {% endif %}
-            {% if next_lesson %}
-            <a href="{% url 'courses:lesson' course.slug next_lesson.id %}" class="btn-primary-gradient">Leçon suivante <i class="fa-solid fa-arrow-right"></i></a>
-            {% endif %}
+
+            <div class="comments-list">
+                {% for comment in lesson.comments.all|slice:":10" %}
+                <div class="comment-item mb-3 p-3" style="border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                        <div style="width:24px;height:24px;border-radius:50%;background:var(--bg-surface);font-weight:700;color:var(--text);font-size:.75rem;flex-shrink:0;">{{ comment.user.username|slice:":1" }}</div>
+                        <span style="font-weight:500;color:var(--text-primary);">{{ comment.user.username }}</span>
+                    </div>
+                    <p style="font-size:.85rem;color:var(--text-secondary);white-space:pre-wrap;">{{ comment.text }}</p>
+                    {% if comment.parent %}
+                        <div style="margin-top:4px;font-size:.7rem;color:var(--text-muted);">En réponse à {{ comment.parent.user.username }}</div>
+                    {% endif %}
+                    {% if comment.user == request.user %}
+                    <form method="post" action="{% url 'accounts:delete_comment' comment.id %}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce commentaire ?');" style="margin-top:4px;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-ghost" style="font-size:.65rem;padding:2px 6px;color:var(--error);"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-4">Aucun commentaire pour le moment. Soyez le premier à commenter !</p>
+                {% endfor %}
+            </div>
         </div>
     </div>
 
@@ -246,23 +366,66 @@
             <div class="section-title mb-3"><div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);"><i class="fa-regular fa-clock"></i></div> Progression</div>
             <div style="display:flex;flex-direction:column;gap:8px;">
                 <div style="display:flex;justify-content:space-between;font-size:.82rem;">
-                    <span style="color:var(--text-muted);">Leçons complétées</span>
-                    <span style="color:var(--text-primary);font-weight:600;">{{ progress_count|default:0 }}/{{ all_lessons|length }}</span>
+                    <span style="color:var(--text-muted);">Progression</span>
+                    <span style="color:var(--text-primary);font-weight:600;">{{ course_progress_pct }}%</span>
                 </div>
                 <div class="progress-dark" style="height:6px;">
-                    <div class="bar" data-width="{% if all_lessons|length > 0 %}{% widthratio progress_count all_lessons|length 100 %}{% else %}0{% endif %}" style="width:0%;"></div>
+                    <div class="bar" data-width="{{ course_progress_pct }}" style="width:0%;"></div>
                 </div>
+                {% if request.user.is_authenticated %}
+                <div style="margin-top:8px;">
+                    {% if current_lesson_progress and current_lesson_progress.completed %}
+                    <span class="pill pill-mint" style="font-size:.72rem;"><i class="fa-solid fa-check"></i> Leçon terminée</span>
+                    {% else %}
+                    <form method="post" action="{% url 'accounts:mark_lesson_complete' lesson.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary-gradient" style="font-size:.78rem;padding:6px 12px;cursor:pointer;">
+                            <i class="fa-solid fa-check"></i> Marquer comme terminée
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
-
-{% endblock %}
 
 {% block extra_js %}
 <script>
 document.querySelectorAll('.bar[data-width]').forEach(el => {
     setTimeout(() => { el.style.width = el.dataset.width + '%'; }, 300);
 });
+
+// Like button AJAX
+document.addEventListener('DOMContentLoaded', function() {
+    const likeBtn = document.getElementById('like-btn');
+    if (likeBtn) {
+        likeBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            fetch(`/courses/${${lesson.id}/like/}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.liked) {
+                    document.getElementById('like-icon').style.color = 'var(--violet)';
+                } else {
+                    document.getElementById('like-icon').style.color = 'var(--muted)';
+                }
+                document.getElementById('like-icon').parentNode.querySelector('span').textContent = data.count;
+            });
+        });
+    }
+});
+
+// Helper: get CSRF token from DOM
+function getCSRFToken() {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    return csrfToken ? csrfToken.value : '';
+}
 </script>
 {% endblock %}

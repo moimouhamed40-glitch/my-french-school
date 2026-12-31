@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profil de {{ profile_user.username }}{% endblock %}
+{% block breadcrumb %}Profil{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Profil de {{ profile_user.username }}</h1>
+            <p class="page-subtitle">{{ profile_user.get_full_name|default:profile_user.username }}</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+
+    <div class="col-12">
+        <div class="text-center mb-4">
+            {% if profile_user.avatar %}
+            <img src="{{ profile_user.avatar.url }}" alt="{{ profile_user.username }}" style="width:150px;height:150px;border-radius:50%;object-fit:cover;margin-bottom:16px;">
+            {% else %}
+            <div style="width:150px;height:150px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--mint));display:flex;align-items:center;justify-content:center;font-size:4rem;color:#fff;font-weight:700;margin-bottom:16px;">
+                {{ profile_user.username|slice:":1" }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);"><i class="fa-solid fa-user"></i></div>
+                    Informations
+                </div>
+            </div>
+
+            <div style="font-size:.9rem;color:var(--text-secondary);line-height:1.8;">
+                {{ profile_user.bio|default:"Aucune biographie ajoutée." }}
+            </div>
+
+            {% if user.is_authenticated and profile_user != user %}
+                <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+                    {% if profile_user.student_profile %}
+                        <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:4px;">
+                            <i class="fa-solid fa-graduation-cap me-2"></i>
+                            Élève inscrit depuis {{ profile_user.student_profile.user.date_joined|date:"F Y" }}
+                        </div>
+                        <div style="font-size:.875rem;color:var(--text-muted);">
+                            <i class="fa-solid fa- book me-2"></i>
+                            Cours complétés : {{ completed_courses_count }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if badges %}
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-trophy"></i></div>
+                    Badges
+                </div>
+            </div>
+
+            <div style="display:flex;flex-wrap;gap:8px;justify-content:center;">
+                {% for student_badge in badges %}
+                <span class="pill pill-mint" style="font-size:.65rem;padding:4px 8px;">
+                    <i class="{{ student_badge.badge.icon|default:'fa-solid fa-star' }} me-1"></i>
+                    {{ student_badge.badge.name|default:student_badge.badge.badge_type }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %>Classement — École FLE{% endblock %}
+{% block breadcrumb %}Classement{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">Classement</h1>
+            <p class="page-subtitle">Top 10 des étudiants</p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-nav-auth btn-nav-auth-login">Déconnexion</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+
+    <div class="col-12">
+        <div class="glass-card p-5">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-trophy"></i></div>
+                    Classement général
+                </div>
+            </div>
+
+            {% if top_students %}
+            <div class="table-responsive">
+                <table class="table table-light table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Rank</th>
+                            <th>Étudiant</th>
+                            <th>Score total</th>
+                            <th>Progression</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i, student in enumerate(top_students, 1) %}
+                        <tr>
+                            <td style="font-weight:700;color:var(--violet);">{{ i }}</td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    {% if student.avatar %}
+                                        <img src="{{ student.avatar.url }}" alt="{{ student.username }}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;">
+                                    {% else %}
+                                        <div style="width:32px;height:32px;border-radius:50%;background:var(--bg-surface);color:var(--text);font-weight:700;font-size:.75rem;flex-shrink:0;">{{ student.username|slice:":1" }}</div>
+                                    {% endif %}
+                                    <span style="font-weight:500;color:var(--text-primary);">{{ student.get_full_name|default:student.username }}</span>
+                                </div>
+                            </td>
+                            <td style="color:var(--violet);">{{ student.total_score|default:0 }}</td>
+                            <td>
+                                <div style="font-size:.75rem;color:var(--text-muted);">Activité récente</div>
+                                <div style="font-size:.875rem;color:var(--text-primary);">{{ student.get_progress_percentage|default:0 }}% complété</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+                <i class="fa-solid fa-user-graduate" style="font-size:2rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+                <p>Aucun étudiant inscrit pour le moment.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

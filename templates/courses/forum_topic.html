@@ -1,0 +1,106 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Sujet — {{ topic.title }}{% endblock %}
+{% block breadcrumb %}{{ topic.title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="page-title">{{ topic.title }}</h1>
+            <p class="page-subtitle">{{ topic.user.username }}</p>
+        </div>
+        <div>
+            {% if request.user == topic.user or request.user.is_staff %}
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'courses:forum_topic_edit' course.slug topic.id %}" class="btn-ghost" style="font-size:.7rem;padding:2px 6px;">Modifier</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+
+    <div class="col-lg-8">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-book"></i></div>
+                    Sujet
+                </div>
+            </div>
+
+            <div style="margin-bottom:24px;">
+                <p style="font-size:.9rem;color:var(--text-secondary);line-height:1.6;white-space:pre-wrap;">{{ topic.body }}</p>
+                {% if topic.views_count %}
+                    <span class="pill pill-mint" style="font-size:.7rem;margin-left:12px;">{{ topic.views_count }} vue{{ topic.views_count|pluralize }}</span>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <div class="section-header">
+                    <div class="section-title">
+                        <div class="section-title-icon" style="background:var(--mint-dim);color:var(--mint);"><i class="fa-solid fa-users"></i></div>
+                        Réponses {{ topic.replies.count }}
+                    </div>
+                </div>
+
+                {% if topic.replies %}
+                <div class="replies-list">
+                    {% for reply in topic.replies|slice:":6" %}
+                    <div class="comment-item mb-3 p-3" style="border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);">
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                            <div style="width:24px;height:24px;border-radius:50%;background:var(--bg-surface);font-weight:700;color:var(--text);font-size:.75rem;flex-shrink:0;">{{ reply.user.username|slice:":1" }}</div>
+                            <span style="font-weight:500;color:var(--text-primary);">{{ reply.user.username }}</span>
+                        </div>
+                        <p style="font-size:.85rem;color:var(--text-secondary);white-space:pre-wrap;">{{ reply.body }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">Aucune réponse pour le moment. Soyez le premier à répondre !</p>
+                {% endif %}
+            </div>
+
+            {% if request.user == topic.user or request.user.is_staff %}
+                {% if request.user.is_authenticated %}
+                    <form method="post" action="{% url 'courses:forum_topic_delete' course.slug topic.id %}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce sujet ?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-ghost" style="font-size:.7rem;padding:2px 6px;color:var(--error);"><i class="fa-solid fa-trash"></i> Supprimer</button>
+                    </form>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="glass-card p-4">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet);"><i class="fa-solid fa-comment"></i></div>
+                    Répondre
+                </div>
+            </div>
+
+            {% if request.user.is_authenticated %}
+                <form method="post" action="{% url 'courses:forum_topic_detail' course.slug topic.id %}" style="max-width:320px;">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <textarea name="body" rows="3" class="form-control form-control-dark" placeholder="Votre réponse..." required style="border-radius:6px;padding:8px;font-family:'Inter',sans-serif;font-size:.85rem;"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary-gradient w-100 py-3 px-4" style="font-size:1rem;">
+                        <i class="fa-solid fa-paper-plane me-2"></i> Publier la réponse
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn-primary-gradient w-100 py-3 px-4">Connexion pour répondre</a>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

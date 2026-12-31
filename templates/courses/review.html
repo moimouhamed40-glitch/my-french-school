@@ -1,0 +1,76 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block title %}Revue de vocabulaire{% endblock %}
+{% block content %}
+
+<div class="page-header animate-in">
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+    <div>
+      <div class="page-eyebrow"><i class="fa-solid fa-book-open me-2"></i>Revue de vocabulaire</div>
+      <h1 class="page-title">Mots difficiles à réviser</h1>
+      <p class="page-subtitle">Flashcards en difficulté Hard non maîtrisées</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <span class="pill pill-orange">Hard</span>
+    </div>
+  </div>
+</div>
+
+{% if not flashcards %}
+<div class="glass-card p-5 text-center">
+  <i class="fa-solid fa-check-circle" style="font-size:4rem;color:var(--mint);opacity:.3;display:block;margin-bottom:16px;"></i>
+  <p>Félicitations ! Aucune flashcard en difficulté Hard.</p>
+  <p class="small text-muted">Toutes vos révisions sont à jour.</p>
+</div>
+{% else %}
+<div class="glass-card p-4 mb-4">
+  <div class="section-header">
+    <div class="section-title">
+      <div class="section-title-icon" style="background:var(--violet-dim);color:var(--violet-light);"><i class="fa-solid fa-exclamation-triangle"></i></div>
+      {{ flashcards.count }} flashcards difficiles
+    </div>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="premium-table">
+      <thead>
+        <tr>
+          <th>Mot français</th>
+          <th>Mot arabe</th>
+          <th>Exemple français</th>
+          <th>Revues</th>
+          <th>Maîtrise</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for card in flashcards %}
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="font-weight: 600; color: var(--text-primary);">{{ card.word_fr }}</td>
+          <td style="color: var(--muted);">{{ card.word_ar }}</td>
+          <td style="color: var(--text-muted); font-size: .85em;">{{ card.example_fr|default:'—' }}</td>
+          <td style="color: var(--text-muted); font-size: .85em;">{{ card.times_reviewed }}</td>
+          <td>
+            <span class="pill pill-mint" style="font-size:.75em;">
+              {{ card.progress_percent }}%
+            </span>
+          </td>
+          <td style="color: var(--text-muted); font-size: .85em;">
+            <a href="{% url 'courses:flashcard_respond' flashcard_id=card.id %}" class="btn-ghost btn-sm">Réviser</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<div class="mt-4">
+  <a href="{% url 'courses:flashcard_list' %}" class="btn-primary-gradient">
+    <i class="fa-solid fa-list me-2"></i> Voir toutes les flashcards
+  </a>
+  <a href="{% url 'courses:flashcard_review' %}" class="btn-ghost">
+    <i class="fa-solid fa-undo me-2"></i> Revoir toutes
+  </a>
+</div>
+
+{% endblock %}
