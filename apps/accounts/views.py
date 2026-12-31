@@ -3,12 +3,12 @@ accounts/views.py
 """
 
 import json
-
-from django.shortcuts import render, redirect, get_object_or_404
+from datetime import datetime
+from time import strftime
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, authenticate, logout
 from django.views.decorators.http import require_POST
 from django.db.models import Avg, Count, Q, Sum
 from django.utils import timezone
