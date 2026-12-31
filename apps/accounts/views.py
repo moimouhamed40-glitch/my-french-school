@@ -102,7 +102,7 @@ def student_dashboard(request):
 
     # Overall progress stats
     total_lessons = Lesson.objects.filter(
-        course__in=Enrollment.objects.filter(student=user)
+        course__in=Enrollment.objects.filter(student=user).values('course')
     ).count()
     completed_lessons_count = Progress.objects.filter(
         student=user, completed=True
