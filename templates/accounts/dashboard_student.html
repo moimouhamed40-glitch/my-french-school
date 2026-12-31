@@ -70,7 +70,7 @@
         labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Quiz 5'],
         datasets: [{
           label: 'Score moyen',
-          data: {{ quiz_scores | safe | map:"avg_score" | safe }},
+          data: {{ quiz_scores|safe }},
           backgroundColor: 'rgba(108, 62, 255, 0.6)',
           borderColor: 'var(--violet)',
           borderWidth: 1
@@ -161,7 +161,7 @@
         labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Quiz 5'],
         datasets: [{
           label: 'Score moyen',
-          data: {{ quiz_scores | safe | map:"avg_score" | safe }},
+          data: {{ quiz_scores|safe }},
           backgroundColor: 'rgba(108, 62, 255, 0.6)',
           borderColor: 'var(--violet)',
           borderWidth: 1
@@ -252,7 +252,7 @@
         labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Quiz 5'],
         datasets: [{
           label: 'Score moyen',
-          data: {{ quiz_scores | safe | map:"avg_score" | safe }},
+          data: {{ quiz_scores|safe }},
           backgroundColor: 'rgba(108, 62, 255, 0.6)',
           borderColor: 'var(--violet)',
           borderWidth: 1
@@ -655,7 +655,7 @@
         labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Quiz 5'],
         datasets: [{
           label: 'Score moyen',
-          data: {{ quiz_scores | safe | map:"avg_score" | safe }},
+          data: {{ quiz_scores|safe }},
           backgroundColor: 'rgba(108, 62, 255, 0.6)',
           borderColor: 'var(--violet)',
           borderWidth: 1
