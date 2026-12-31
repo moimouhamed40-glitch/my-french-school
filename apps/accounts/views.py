@@ -85,7 +85,7 @@ def dashboard_view(request):
     elif hasattr(user, 'teacher_profile'):
         return teacher_dashboard(request)
     else:
-        return student_dashboard(student=request.user)
+        return student_dashboard(request)
 
 
 def student_dashboard(request):
